@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/social_links.php';
 add_action('add_meta_boxes', function() {
   add_meta_box(
     'hero_section_box',
@@ -26,6 +27,7 @@ function hero_section_render_box($post) {
   $email     = get_post_meta($post->ID, 'hero_email', true);
   $vk        = get_post_meta($post->ID, 'hero_vk', true);
   $tg        = get_post_meta($post->ID, 'hero_tg', true);
+  $max       = get_post_meta($post->ID, 'hero_max', true) ?: karpovka_social_defaults()['max'];
 
   ?>
   <div class="kp-standalone-controls" data-kp-content-controls>
@@ -94,6 +96,11 @@ function hero_section_render_box($post) {
     <label>Telegram (ссылка)</label>
     <input type="text" name="hero_tg" value="<?php echo esc_attr($tg); ?>" placeholder="https://t.me/...">
   </div>
+  <div class="hero-field">
+    <label>MAX (ссылка)</label>
+    <input type="text" name="hero_max" value="<?php echo esc_attr($max); ?>" placeholder="https://max.ru/u/...">
+    <p class="description">Если поле пустое, используется общая ссылка Карповки. Во всех hero выводятся пять одинаковых круглых иконок.</p>
+  </div>
   </div>
 
   <?php
@@ -105,7 +112,7 @@ add_action('save_post', function($post_id) {
   if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) return;
   if (!current_user_can('edit_post', $post_id)) return;
 
-  $fields = array('hero_eyebrow', 'hero_title', 'hero_gold', 'hero_subtitle', 'hero_photo', 'hero_btn1_text', 'hero_btn1_link', 'hero_btn2_text', 'hero_phone', 'hero_email', 'hero_vk', 'hero_tg');
+  $fields = array('hero_eyebrow', 'hero_title', 'hero_gold', 'hero_subtitle', 'hero_photo', 'hero_btn1_text', 'hero_btn1_link', 'hero_btn2_text', 'hero_phone', 'hero_email', 'hero_vk', 'hero_tg', 'hero_max');
   foreach ($fields as $field) {
     if (isset($_POST[$field])) {
       update_post_meta($post_id, $field, sanitize_text_field($_POST[$field]));

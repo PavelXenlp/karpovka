@@ -11,6 +11,8 @@
 
 add_theme_support('post-thumbnails');
 add_theme_support('title-tag');
+require __DIR__ . '/inc/site_content_fixes.php';
+require_once __DIR__ . '/inc/header_navigation.php';
 
 function mytheme_enqueue_styles()
 {
@@ -19,6 +21,7 @@ function mytheme_enqueue_styles()
     wp_enqueue_style('swiper-style', 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css', [], time());
     wp_enqueue_style('custom-style', get_template_directory_uri() . '/assets/css/style.css', [], time());
     wp_enqueue_style('amedia-custom-style', get_template_directory_uri() . '/assets/css/amedia.css', [], time());
+    wp_enqueue_script('karpovka-review-modal', get_template_directory_uri() . '/assets/js/review-modal.js', [], karpovka_asset_version(get_template_directory() . '/assets/js/review-modal.js'), true);
 
     wp_enqueue_style('font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css', [], '6.5.2');
 }
@@ -48,8 +51,8 @@ add_action( 'wp_enqueue_scripts', function () {
         wp_enqueue_style(
             'karpovka-house-single',
             get_template_directory_uri() . '/assets/css/house-single.css',
-            [ 'custom-style', 'fancybox' ],
-            '1.0.0'
+            [ 'custom-style', 'amedia-custom-style', 'fancybox' ],
+            karpovka_asset_version(get_template_directory() . '/assets/css/house-single.css')
         );
     }
     wp_enqueue_script(
@@ -62,6 +65,8 @@ add_action( 'wp_enqueue_scripts', function () {
 } );
 
 require __DIR__ . '/inc/transliterate_slug.php';
+require __DIR__ . '/inc/item_visibility.php';
+require __DIR__ . '/inc/item_visibility_recovery.php';
 require __DIR__ . '/inc/spa_detail.php';
 require __DIR__ . '/inc/spa_massage.php';
 require __DIR__ . '/inc/spa_detail_solt.php';
@@ -116,6 +121,8 @@ require __DIR__ . '/inc/recreation_seasons.php';
 require __DIR__ . '/inc/recreation_spa.php';
 
 require __DIR__ . '/inc/offers_current.php';
+require_once __DIR__ . '/inc/home_offers.php';
+require_once __DIR__ . '/inc/home_highlights.php';
 require __DIR__ . '/inc/offers_acc.php';
 
 // Дополнительные страницы
@@ -152,3 +159,16 @@ require __DIR__ . '/inc/dining_formats.php';
 
 require __DIR__ . '/inc/articles_post_type.php';
 require __DIR__ . '/inc/articles_seed_migration.php';
+require __DIR__ . '/inc/legal_pages.php';
+require __DIR__ . '/inc/acc_extras.php';
+require __DIR__ . '/inc/gazebos_page.php';
+require __DIR__ . '/inc/certificate_builder.php';
+require __DIR__ . '/inc/client_content_updates.php';
+require __DIR__ . '/inc/page_reviews.php';
+require __DIR__ . '/inc/cookie_consent.php';
+require __DIR__ . '/inc/client_fixes_20261116.php';
+require __DIR__ . '/inc/loyalty_content_updates.php';
+require __DIR__ . '/inc/site_submissions.php';
+require __DIR__ . '/inc/site_review_publication.php';
+require __DIR__ . '/inc/request_categories.php';
+require __DIR__ . '/inc/acc_promotions.php';

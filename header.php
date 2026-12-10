@@ -4,9 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta property="og:image" content="https://dev.miram-prod.ru/clients/karpovka/wp-content/uploads/2026/11/0R2A2683_resized-1.jpg">
     <?php wp_head(); ?>
-    <script src="https://cdn.hotbot.ai/w/hb.js"></script>
-    <script>HotBot.init({ appId: '68a46df03177b0b0a071ab4c' });</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
@@ -104,6 +103,36 @@
         })();
     </script>
 
+<!-- start TL head script -->
+    <script type='text/javascript'>
+    (function(w) {
+        var q = [
+            ["setContext", "TL-INT-karpovka59-ru_2026-12-09", "ru"],
+            ["embed", "booking-form", {
+                    container: "tl-booking-form"
+            }],
+            ["embed", "search-form", {
+                    container: "tl-search-form"
+            }]
+        ];
+        var h = ["ru-ibe.tlintegration.ru", "ibe.tlintegration.ru", "ibe.tlintegration.com"];
+        var t = w.travelline = (w.travelline || {}),
+            ti = t.integration = (t.integration || {});
+        ti.__cq = ti.__cq? ti.__cq.concat(q) : q;
+            if (!ti.__loader) {
+            ti.__loader = true;
+            var d=w.document,c=d.getElementsByTagName("head")[0]||d.getElementsByTagName("body")[0];
+            function e(s,f) {return function() {w.TL||(c.removeChild(s),f())}}
+            (function l(h) {
+                if (0===h.length) return; var s=d.createElement("script");
+                s.type="text/javascript";s.async=!0;s.src="https://"+h[0]+"/integration/loader.js";
+                s.onerror=s.onload=e(s,function(){l(h.slice(1,h.length))});c.appendChild(s)
+            })(h);
+        }
+    })(window);
+    </script>
+<!-- end TL head script -->
+ 
     <!-- Если JS выключен — лоадер не должен «запереть» сайт -->
     <noscript>
         <style>
@@ -364,7 +393,7 @@
                 clip-rule="evenodd"
                 d="M12 0C18.627 0 24 5.373 24 12C24 18.627 18.627 24 12 24C5.373 24 0 18.627 0 12C0 5.373 5.373 0 12 0ZM11.77 16.43h.94s.28-.03.43-.19c.14-.14.13-.4.13-.4s-.02-1.26.56-1.45c.57-.18 1.31 1.22 2.09 1.75.59.4 1.04.31 1.04.31l2.09-.03s1.09-.07.57-.93c-.04-.07-.3-.64-1.57-1.82-1.32-1.23-1.15-1.03.45-3.16.97-1.3 1.36-2.09 1.24-2.43-.11-.32-.83-.24-.83-.24l-2.35.02s-.17-.02-.3.06c-.13.08-.21.26-.21.26s-.38 1.01-.89 1.87c-1.07 1.82-1.5 1.91-1.67 1.8-.4-.26-.3-1.05-.3-1.61 0-1.75.27-2.48-.52-2.67-.26-.06-.45-.1-1.12-.11-.85-.01-1.58 0-1.99.2-.27.14-.48.44-.36.46.16.02.51.1.7.35.24.33.23 1.05.23 1.05s.14 2.01-.32 2.26c-.32.17-.75-.18-1.71-1.83-.49-.85-.86-1.78-.86-1.78s-.07-.17-.2-.27c-.15-.11-.37-.14-.37-.14l-2.23.02s-.34.01-.46.16c-.11.13-.01.4-.01.4s1.75 4.09 3.73 6.15c1.82 1.89 3.88 1.76 3.88 1.76z" />
         </symbol>
-        <symbol id="icon-tg" viewBox="0 0 24 24">
+        <symbol id="icon-tg" viewBox="2 2 20 20">
             <path
                 d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.05-.2-.06-.06-.14-.04-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z" />
         </symbol>
@@ -390,18 +419,8 @@
 
     <!-- ─── Nav ─────────────────────────────────────────────── -->
     <?php
-    $karpovka_nav_items = array(
-        array( 'label' => 'Проживание', 'path' => '/prozhivanie/' ),
-        array( 'label' => 'СПА', 'path' => '/spa/' ),
-        array( 'label' => 'Баня', 'path' => '/bannyy-kompleks/' ),
-        array( 'label' => 'Кафе', 'path' => '/kafe/' ),
-        array( 'label' => 'Активный отдых', 'path' => '/aktivnyy-otdyh/' ),
-        array( 'label' => 'Мероприятия', 'path' => '/meropriyatiya/' ),
-        array( 'label' => 'Контакты', 'path' => '/contacts/' ),
-        array( 'label' => 'Отзывы', 'path' => '/review/' ),
-        array( 'label' => 'Статьи', 'path' => '/articles/' ),
-        array( 'label' => 'Акции', 'path' => '/stock/' ),
-    );
+    if (!function_exists('karpovka_header_navigation_visible')) require_once __DIR__ . '/inc/header_navigation.php';
+    $karpovka_nav_items = karpovka_header_navigation_visible();
     $karpovka_current_path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH ), '/' );
     ?>
     <header class="nav" id="nav">
@@ -444,34 +463,8 @@
             <?php endforeach; ?>
             <a href="tel:+79850200203" class="nav__mobile-cta">+7 (985) 020-02-03</a>
             <a href="tel:+79127813933" class="nav__mobile-cta">+7 (912) 781-39-33</a>
-            <div class="socials nav__mobile-socials">
-                <a class="social" href="tel:+79127813933" aria-label="Телефон"><svg class="social__icon" fill="currentColor" aria-hidden="true">
-                        <use href="#icon-phone"></use>
-                    </svg></a>
-                <a
-                    class="social"
-                    href="mailto:karpovka59ru@yandex.ru?subject=Здравствуйте!"
-                    target="_blank"
-                    rel="nofollow"
-                    aria-label="Электронная почта"><svg class="social__icon" fill="currentColor" aria-hidden="true">
-                        <use href="#icon-email"></use>
-                    </svg></a>
-                <a
-                    class="social"
-                    href="https://vk.com/baza_otdyha_spa_perm"
-                    target="_blank"
-                    rel="noopener"
-                    aria-label="ВКонтакте"><svg class="social__icon" fill="currentColor" aria-hidden="true">
-                        <use href="#icon-vk"></use>
-                    </svg></a>
-                <a
-                    class="social"
-                    href="https://t.me/karpovka59"
-                    target="_blank"
-                    rel="noopener"
-                    aria-label="Telegram"><svg class="social__icon" fill="currentColor" aria-hidden="true">
-                        <use href="#icon-tg"></use>
-                    </svg></a>
-            </div>
+            <?php echo karpovka_social_links_html([], 'nav__mobile-socials'); ?>
         </nav>
+
+    
     </header>

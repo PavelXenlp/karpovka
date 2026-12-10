@@ -52,10 +52,11 @@ $title   = get_the_title();
                 <div class="c-sidebar-card">
                     <h2 class="c-sidebar-card__title">Поделиться</h2>
                     <div class="c-sidebar-share">
-                        <a href="https://vk.com/share.php?url=<?php echo rawurlencode($url); ?>&title=<?php echo rawurlencode($title); ?>" class="c-sidebar-share__link" target="_blank" rel="noopener" aria-label="Поделиться во ВКонтакте"><span aria-hidden="true">VK</span></a>
-                        <a href="https://t.me/share/url?url=<?php echo rawurlencode($url); ?>&text=<?php echo rawurlencode($title); ?>" class="c-sidebar-share__link" target="_blank" rel="noopener" aria-label="Поделиться в Telegram"><span aria-hidden="true">TG</span></a>
+                        <a href="https://vk.com/share.php?url=<?php echo rawurlencode($url); ?>&title=<?php echo rawurlencode($title); ?>" class="c-sidebar-share__link" target="_blank" rel="noopener" aria-label="Поделиться во ВКонтакте"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#icon-vk"></use></svg></a>
+                        <a href="https://t.me/share/url?url=<?php echo rawurlencode($url); ?>&text=<?php echo rawurlencode($title); ?>" class="c-sidebar-share__link" target="_blank" rel="noopener" aria-label="Поделиться в Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#icon-tg"></use></svg></a>
                         <button type="button" class="c-sidebar-share__link" data-copy-link="<?php echo esc_url($url); ?>" aria-label="Скопировать ссылку">
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            <span class="c-sidebar-share__notice" data-copy-notice role="status" aria-live="polite"></span>
                         </button>
                     </div>
                 </div>

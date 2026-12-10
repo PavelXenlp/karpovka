@@ -52,7 +52,7 @@ if ( empty( $cards ) && empty( $eyebrow ) && empty( $title ) ) return;
           if ( $card_style === 'wide-alt' ) $style_class = ' c-bath-types__card--wide-alt';
       ?>
 
-      <a href="#<?php echo esc_attr( $link ); ?>" class="c-bath-types__card<?php echo $style_class; ?>">
+      <a href="<?php echo esc_url(preg_match('~^(?:https?://|/|#)~i', $link) ? $link : '#'.$link); ?>" class="c-bath-types__card<?php echo $style_class; ?>">
         <div class="c-bath-types__card-img">
           <?php if ( $card_image ) : ?>
           <img src="<?php echo esc_url( $card_image ); ?>" alt="<?php echo esc_attr( $card_title ); ?>" loading="lazy">

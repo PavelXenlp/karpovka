@@ -9,6 +9,7 @@ function offers_loyalty_section_box( $post ) {
 
     $eyebrow    = $v['eyebrow'] ?? '';
     $title      = $v['title'] ?? '';
+    $title_gold = $v['title_gold'] ?? '';
     $subtitle   = $v['subtitle'] ?? '';
     $section_id = $v['section_id'] ?? '';
     $lead       = $v['lead'] ?? '';
@@ -16,6 +17,8 @@ function offers_loyalty_section_box( $post ) {
     $cash_bold  = $v['cash_bold'] ?? '';
     $cash_small = $v['cash_small'] ?? '';
     $items      = $v['items'] ?? [];
+    $button_text = $v['button_text'] ?? 'Активировать бонусную карту';
+    $button_url = $v['button_url'] ?? karpovka_uds_activation_url();
     ?>
     <style>
         .ol-field{margin-bottom:10px}
@@ -35,8 +38,12 @@ function offers_loyalty_section_box( $post ) {
         <input type="text" name="offers_loyalty[eyebrow]" value="<?php echo esc_attr( $eyebrow ); ?>">
     </div>
     <div class="ol-field">
-        <label>Заголовок (HTML: &lt;span class="gold-header"&gt;&lt;em&gt;...&lt;/em&gt;&lt;/span&gt;)</label>
+        <label>Заголовок — обычная часть</label>
         <textarea name="offers_loyalty[title]" rows="2"><?php echo esc_textarea( $title ); ?></textarea>
+    </div>
+    <div class="ol-field">
+        <label>Заголовок — золотая часть</label>
+        <input type="text" name="offers_loyalty[title_gold]" value="<?php echo esc_attr( $title_gold ); ?>" placeholder="отдыхайте выгоднее">
     </div>
     <div class="ol-field">
         <label>Подзаголовок</label>
@@ -69,6 +76,8 @@ function offers_loyalty_section_box( $post ) {
         </div>
     </div>
 
+    <div class="ol-field"><label>Текст кнопки активации</label><input type="text" name="offers_loyalty[button_text]" value="<?php echo esc_attr($button_text); ?>"></div>
+    <div class="ol-field"><label>Ссылка активации</label><input type="text" name="offers_loyalty[button_url]" value="<?php echo esc_attr($button_url); ?>"></div>
     <h3>Пункты программы</h3>
     <div id="ol-items">
         <?php if ( ! empty( $items ) ) : ?>
@@ -143,6 +152,7 @@ add_action( 'save_post', function ( $post_id ) {
     $data = [
         'eyebrow'    => sanitize_text_field( $raw['eyebrow'] ?? '' ),
         'title'      => wp_kses_post( $raw['title'] ?? '' ),
+        'title_gold' => sanitize_text_field( wp_unslash( $raw['title_gold'] ?? '' ) ),
         'subtitle'   => sanitize_text_field( $raw['subtitle'] ?? '' ),
         'section_id' => sanitize_text_field( $raw['section_id'] ?? '' ),
         'lead'       => sanitize_textarea_field( $raw['lead'] ?? '' ),
@@ -150,6 +160,8 @@ add_action( 'save_post', function ( $post_id ) {
         'cash_bold'  => sanitize_text_field( $raw['cash_bold'] ?? '' ),
         'cash_small' => sanitize_text_field( $raw['cash_small'] ?? '' ),
         'items'      => $items,
+        'button_text' => sanitize_text_field(wp_unslash($raw['button_text'] ?? '')),
+        'button_url' => esc_url_raw(wp_unslash($raw['button_url'] ?? '')),
     ];
 
     update_post_meta( $post_id, 'offers_loyalty', $data );

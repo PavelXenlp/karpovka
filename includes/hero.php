@@ -40,7 +40,28 @@ if ( empty( $v ) ) return;
 
 ?>
 
+<style>
+.hero > .hero__bottom-gradient { position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(to bottom,transparent,#103b32);pointer-events:none;z-index:1; }
+@media(max-width:767px) { .hero > .hero__bottom-gradient { height:60px; } }
+
+#block-search,
+#block-search * {
+  box-sizing: border-box;
+}
+
+#block-search {
+  background: rgba(10, 40, 34, 0.4);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(200, 164, 108, 0.22);
+}
+
+.tl-container {
+  padding: 0 26px;
+}
+
+</style>
 <section class="hero">
+    <div class="hero__bottom-gradient" aria-hidden="true"></div>
     <div class="hero__bg">
         <?php if ( $bg_video ) : ?>
             <video autoplay muted loop playsinline preload="metadata"<?php echo $bg_img ? ' poster="' . esc_attr( $bg_img ) . '"' : ''; ?> aria-hidden="true">
@@ -81,7 +102,8 @@ if ( empty( $v ) ) return;
                     <?php foreach ( $buttons as $b ) :
                         $cls = ( $b['style'] ?? '' ) === 'ghost' ? 'btn btn--ghost' : 'btn btn--gold';
                         $link = (string) ( $b['link'] ?? '#' );
-                        $is_booking_modal = in_array( $link, [ '#booking', '#booking-modal', 'modal:booking' ], true );
+                        $is_booking_modal = in_array( $link, [ '#booking', '#booking-modal', 'modal:booking' ], true )
+                            || (in_array($link, ['', '#'], true) && preg_match('/заброни|бронир/iu', $b['text'] ?? ''));
                     ?>
                         <?php if ( $is_booking_modal ) : ?>
                             <button type="button" class="<?php echo esc_attr( $cls . ' js-open-modal-booking' ); ?>"><?php echo esc_html( $b['text'] ?? '' ); ?></button>
@@ -92,61 +114,42 @@ if ( empty( $v ) ) return;
                 </div>
             <?php endif; ?>
 
-            <?php if ( ! empty( $socials ) ) : ?>
-                <div class="socials hero__socials">
-                    <?php foreach ( $socials as $sc ) :
-                        $href  = esc_url( $sc['href'] ?? '#' );
-                        $aria  = esc_attr( $sc['aria'] ?? '' );
-                        $extra = esc_attr( $sc['css_class'] ?? '' );
-                        $s_cls = 'social' . ( $extra ? ' ' . $extra : '' );
-                        $svg   = $sc['svg'] ?? '';
-                    ?>
-                        <a class="<?php echo $s_cls; ?>" href="<?php echo $href; ?>" aria-label="<?php echo $aria; ?>"<?php echo ( strpos( $href, 'mailto:' ) === 0 ) ? ' target="_blank" rel="nofollow"' : ' target="_blank" rel="noopener"'; ?>>
-                            <?php if ( $svg ) echo $svg; ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
+            <?php echo karpovka_social_links_html(karpovka_hero_social_links(get_the_ID(), $socials), 'hero__socials'); ?>
         </div>
 
-        <?php if ( $bk_title ) : ?>
-            <form class="booking" id="booking" data-booking-form>
-                <div class="booking__title"><?php echo $bk_title; ?></div>
-                <div class="booking__field">
-                    <label for="booking-checkin"><?php echo $bk_checkin_l; ?></label>
-                    <input id="booking-checkin" name="checkin" type="date" />
-                </div>
-                <div class="booking__field">
-                    <label for="booking-checkout"><?php echo $bk_checkout_l; ?></label>
-                    <input id="booking-checkout" name="checkout" type="date" />
-                </div>
-                <div class="booking__field booking__field--guests" data-booking-guests>
-                    <label id="booking-guests-label"><?php echo $bk_guests_l; ?></label>
-                    <button class="booking__guests-trigger" type="button" aria-expanded="false" aria-controls="booking-guests-panel" aria-labelledby="booking-guests-label booking-guests-summary" data-booking-guests-toggle>
-                        <span id="booking-guests-summary" data-booking-guests-summary>2 взрослых, 1 номер</span>
-                        <span class="booking__guests-chevron" aria-hidden="true"></span>
-                    </button>
-                    <div class="booking-guests" id="booking-guests-panel" hidden data-booking-guests-panel>
-                        <div class="booking-guests__head">
-                            <strong>Количество гостей</strong>
-                            <button type="button" class="booking-guests__close" aria-label="Закрыть выбор гостей" data-booking-guests-close>×</button>
-                        </div>
-                        <div class="booking-guests__rooms" data-booking-rooms></div>
-                        <div class="booking-guests__footer">
-                            <button type="button" class="booking-guests__add" data-booking-room-add>Добавить номер</button>
-                            <button type="button" class="booking-guests__done" data-booking-guests-done>Готово</button>
-                        </div>
-                    </div>
-                    <input type="hidden" name="guests" value="2 взрослых, 1 номер" data-booking-guests-value>
-                    <input type="hidden" name="rooms_count" value="1" data-booking-rooms-count>
-                </div>
-                <button class="btn btn--gold" type="submit"><?php echo $bk_submit; ?></button>
-            </form>
-        <?php endif; ?>
+        <div id="block-search">
+  <div id="tl-search-form" class="tl-container">
+    <noindex><a href="https://www.travelline.ru/products/tl-hotel/" rel="nofollow" target="_blank">TravelLine</a></noindex>
+  </div>
+</div>
     </div>
+
+    <style>
+#block-search,
+#block-search * {
+  box-sizing: border-box;
+}
+
+#block-search {
+  background: rgba(10, 40, 34, 0.4);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(200, 164, 108, 0.22);
+}
+
+.tl-container {
+  padding: 0 26px;
+}
+</style>
+<!-- start TL Search form script -->
+<div id="block-search">
+  <div id="tl-search-form" class="tl-container">
+    <noindex><a href="https://www.travelline.ru/products/tl-hotel/" rel="nofollow" target="_blank">TravelLine</a></noindex>
+  </div>
+</div>
+<!-- end TL Search form script -->
 </section>
 
-<?php if ( $m_title ) : ?>
+<?php if ( $m_title && karpovka_claim_modal('booking') ) : ?>
 <div class="site-modal" id="site-modal-booking" hidden>
     <div class="site-modal__overlay" data-site-modal-close></div>
     <div class="site-modal__dialog">
@@ -160,45 +163,9 @@ if ( empty( $v ) ) return;
                 <?php if ( $m_subtitle ) : ?>
                     <p class="site-modal__subtitle"><?php echo $m_subtitle; ?></p>
                 <?php endif; ?>
-                <form class="site-modal__form" id="site-booking-form" novalidate>
-                    <div class="site-modal__row">
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-name"><?php echo $m_name_l; ?></label>
-                            <input class="site-modal__input" type="text" id="bk-name" name="name" placeholder="<?php echo $m_name_ph; ?>" required>
-                        </div>
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-phone"><?php echo $m_phone_l; ?></label>
-                            <input class="site-modal__input" type="tel" id="bk-phone" name="phone" placeholder="<?php echo $m_phone_ph; ?>" required>
-                        </div>
-                    </div>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-email"><?php echo $m_email_l; ?></label>
-                        <input class="site-modal__input" type="email" id="bk-email" name="email" placeholder="<?php echo $m_email_ph; ?>">
-                    </div>
-                    <div class="site-modal__row">
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-date"><?php echo $m_date_l; ?></label>
-                            <input class="site-modal__input" type="text" id="bk-date" name="date" placeholder="<?php echo $m_date_ph; ?>">
-                        </div>
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-guests"><?php echo $m_guests_l; ?></label>
-                            <input class="site-modal__input" type="text" id="bk-guests" name="guests" placeholder="<?php echo $m_guests_ph; ?>">
-                        </div>
-                    </div>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-msg"><?php echo $m_msg_l; ?></label>
-                        <textarea class="site-modal__textarea" id="bk-msg" name="message" placeholder="<?php echo $m_msg_ph; ?>"></textarea>
-                    </div>
-                    <?php if ( $m_req_note ) : ?>
-                        <p class="site-modal__note"><?php echo $m_req_note; ?></p>
-                    <?php endif; ?>
-                    <div class="site-modal__submit">
-                        <button type="submit" class="btn btn--gold"><?php echo $m_submit; ?></button>
-                    </div>
-                    <?php if ( $m_consent || $m_consent_lnk ) : ?>
-                        <p class="site-modal__consent"><?php echo $m_consent; ?> <a href="<?php echo $m_consent_url; ?>"><?php echo $m_consent_lnk; ?></a></p>
-                    <?php endif; ?>
-                </form>
+                
+                
+
             </div>
             <div class="site-modal__success" id="booking-success">
                 <div class="site-modal__success-icon">

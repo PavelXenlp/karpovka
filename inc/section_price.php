@@ -21,6 +21,7 @@ function spa_price_render_box($post) {
   $sec_id    = get_post_meta($post->ID, 'spa_price_id', true);
   $rows      = get_post_meta($post->ID, 'spa_price_rows', true);
   $cards     = get_post_meta($post->ID, 'spa_price_cards', true);
+  $notes     = get_post_meta($post->ID, 'spa_price_notes', true);
 
   if (!is_array($rows)) $rows = array();
   if (!is_array($cards)) $cards = array();
@@ -66,6 +67,11 @@ function spa_price_render_box($post) {
   <div class="sp-field">
     <label>Подзаголовок</label>
     <input type="text" name="spa_price_subtitle" value="<?php echo esc_attr($subtitle); ?>" placeholder="Бронирование минимум за 2 часа...">
+  </div>
+  <div class="sp-field">
+    <label>Примечания и условия посещения</label>
+    <textarea class="large-text" rows="5" name="spa_price_notes"><?php echo esc_textarea($notes); ?></textarea>
+    <p class="description">Тарифы и условия задаются вручную. Строки таблицы и мобильные карточки редактируются отдельно.</p>
   </div>
   <div class="sp-field">
     <label>ID секции (якорь)</label>
@@ -171,6 +177,7 @@ add_action('save_post', function($post_id) {
       update_post_meta($post_id, $field, sanitize_text_field($_POST[$field]));
     }
   }
+  if (isset($_POST['spa_price_notes'])) update_post_meta($post_id, 'spa_price_notes', sanitize_textarea_field(wp_unslash($_POST['spa_price_notes'])));
 
   if (isset($_POST['spa_price_rows']) && is_array($_POST['spa_price_rows'])) {
     $rows = array();
@@ -180,7 +187,7 @@ add_action('save_post', function($post_id) {
       $dur   = sanitize_text_field($r['dur'] ?? '');
       $price = sanitize_text_field($r['price'] ?? '');
       if ($name || $desc || $dur || $price) {
-        if ($price && mb_substr($price, -1) !== '₽') $price = $price . ' ₽';
+        if ($price && !str_contains($price, '₽') && preg_match('/^(?:от\s+)?[\d\s.,–—-]+$/u', $price)) $price .= ' ₽';
         $rows[] = array('name' => $name, 'desc' => $desc, 'dur' => $dur, 'price' => $price);
       }
     }
@@ -199,7 +206,7 @@ add_action('save_post', function($post_id) {
           $text  = sanitize_text_field($cr['text'] ?? '');
           $price = sanitize_text_field($cr['price'] ?? '');
           if ($text || $price) {
-            if ($price && mb_substr($price, -1) !== '₽') $price = $price . ' ₽';
+            if ($price && !str_contains($price, '₽') && preg_match('/^(?:от\s+)?[\d\s.,–—-]+$/u', $price)) $price .= ' ₽';
             $card_rows[] = array('text' => $text, 'price' => $price);
           }
         }

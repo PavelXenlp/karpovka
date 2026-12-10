@@ -32,6 +32,11 @@ function contacts_section_mb_callback( $post ) {
     </style>
 
     <p class="note">Форма обратного звонка и карта — встроены в шаблон и не редактируются.</p>
+    <div class="field-group">
+        <label>Ссылка на профиль MAX</label>
+        <input type="text" name="contacts_section[max_url]" value="<?php echo esc_attr(($v['max_url'] ?? '') ?: karpovka_social_defaults()['max']); ?>" placeholder="https://max.ru/u/...">
+        <p class="description">В MAX под номером +7 985 020-02-03 откройте «Контакты» → «+» → «Пригласить по ссылке» и скопируйте ссылку. После заполнения появится кнопка «Написать в MAX».</p>
+    </div>
 
     <div class="field-group">
         <label>Аннотация (eyebrow)</label>
@@ -148,6 +153,7 @@ add_action( 'save_post', function ( $post_id ) {
         'address'    => sanitize_text_field( $raw['address']    ?? '' ),
         'phones'     => $phones,
         'email'      => sanitize_text_field( $raw['email']      ?? '' ),
+        'max_url'    => isset($raw['max_url']) && is_string($raw['max_url']) ? esc_url_raw(wp_unslash($raw['max_url']), array('https')) : '',
         'form_title' => sanitize_text_field( $raw['form_title'] ?? '' ),
         'form_sub'   => sanitize_textarea_field( $raw['form_sub'] ?? '' ),
         'form_btn'   => sanitize_text_field( $raw['form_btn']   ?? '' ),

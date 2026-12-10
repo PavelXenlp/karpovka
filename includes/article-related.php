@@ -20,10 +20,13 @@ $related = get_posts(array(
     'orderby'        => 'post__in',
 ));
 if (! $related) return;
+$background = metadata_exists('post', get_the_ID(), 'article_related_background')
+    ? get_post_meta(get_the_ID(), 'article_related_background', true)
+    : get_theme_file_uri('/assets/img/imgs/1.jpg_1.jpeg');
 ?>
 
 <section class="c-article-related" id="related">
-    <img class="c-article-related__bg" src="<?php echo esc_url(get_theme_file_uri('/assets/img/imgs/1.jpg_1.jpeg')); ?>" alt="" aria-hidden="true">
+    <?php if ($background) : ?><img class="c-article-related__bg" src="<?php echo esc_url($background); ?>" alt="" aria-hidden="true"><?php endif; ?>
     <div class="container">
         <div class="section-head reveal">
             <p class="eyebrow">Читайте также</p>

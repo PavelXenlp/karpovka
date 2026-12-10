@@ -16,6 +16,8 @@ $map_data = karpovka_home_map_data( get_the_ID() );
                     data-img="<?php echo esc_url( $marker['image'] ?? '' ); ?>"
                     data-desc="<?php echo esc_attr( $marker['description'] ?? '' ); ?>"
                     data-price="<?php echo esc_attr( $marker['price'] ?? '' ); ?>"
+                    data-url="<?php echo esc_url( $marker['url'] ?? '' ); ?>"
+                    aria-haspopup="dialog" aria-controls="map-object-dialog"
                     aria-label="<?php echo esc_attr( $marker['title'] ?? '' ); ?>">
                     <span class="map__pin"></span><span class="map__marker-label"><?php echo esc_html( $marker['title'] ?? '' ); ?></span>
                 </button>
@@ -28,9 +30,15 @@ $map_data = karpovka_home_map_data( get_the_ID() );
 </section>
 <div class="map-modal" data-map-modal hidden>
     <div class="map-modal__overlay" data-map-modal-close></div>
-    <div class="map-modal__dialog" role="dialog" aria-modal="true" aria-label="Объект на карте">
+    <div class="map-modal__dialog" id="map-object-dialog" role="dialog" aria-modal="true" aria-labelledby="map-object-title">
         <button class="map-modal__close" type="button" data-map-modal-close aria-label="Закрыть"><svg class="icon"><use href="#icon-close"></use></svg></button>
-        <div class="map-modal__media"><img class="map-modal__img" data-map-modal-img src="" alt=""></div>
-        <div class="map-modal__body"><h3 class="map-modal__title" data-map-modal-title></h3><p class="map-modal__desc" data-map-modal-desc></p><strong class="map-modal__price" data-map-modal-price></strong></div>
+        <div class="map-modal__media" data-map-modal-media hidden><img class="map-modal__img" data-map-modal-img alt=""></div>
+        <div class="map-modal__body">
+            <p class="map-modal__eyebrow">На территории Карповки</p>
+            <h3 class="map-modal__title" id="map-object-title" data-map-modal-title></h3>
+            <p class="map-modal__desc" data-map-modal-desc></p>
+            <strong class="map-modal__price" data-map-modal-price hidden></strong>
+            <a class="btn btn--gold map-modal__link" data-map-modal-link hidden>Подробнее</a>
+        </div>
     </div>
 </div>

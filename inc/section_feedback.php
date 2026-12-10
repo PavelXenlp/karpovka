@@ -6,6 +6,9 @@ add_action( 'add_meta_boxes', function () {
 function feedback_form_section_box( $post ) {
     wp_nonce_field( 'feedback_form_nonce', 'feedback_form_nonce_field' );
     $v = get_post_meta( $post->ID, 'feedback_form', true );
+    if ( get_page_template_slug( $post->ID ) === 'dining.php' ) {
+        $v = karpovka_dining_feedback_settings( $post->ID );
+    }
 
     $label         = $v['label'] ?? '';
     $title         = $v['title'] ?? '';
@@ -29,6 +32,7 @@ function feedback_form_section_box( $post ) {
     $ok_title      = $v['ok_title'] ?? '';
     $ok_text       = $v['ok_text'] ?? '';
     $section_id    = $v['section_id'] ?? '';
+    $bg_image      = $v['bg_image'] ?? 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80';
     ?>
     <style>
         .fbf-field{margin-bottom:12px}
@@ -42,6 +46,12 @@ function feedback_form_section_box( $post ) {
         .fbf-btn{margin:4px 2px;padding:4px 12px;cursor:pointer}
         .fbf-btn--del{color:#a00;border-color:#a00}
     </style>
+
+    <div class="fbf-field">
+        <label>Фоновое изображение секции</label>
+        <input type="hidden" name="feedback_form[bg_image]" value="<?php echo esc_attr($bg_image); ?>" data-kp-media>
+        <p class="description">Выберите фотографию из медиатеки. Её можно заменить или удалить; затемнение для читаемости текста применяется автоматически.</p>
+    </div>
 
     <p><strong>Левая колонка — текст</strong></p>
 
@@ -258,5 +268,11 @@ add_action( 'save_post', function ( $post_id ) {
         'section_id'  => sanitize_text_field( $raw['section_id'] ?? '' ),
     ];
 
+    $previous = get_post_meta($post_id, 'feedback_form', true);
+    if (array_key_exists('bg_image', $raw)) {
+        $data['bg_image'] = is_string($raw['bg_image']) ? esc_url_raw(wp_unslash($raw['bg_image'])) : '';
+    } elseif (is_array($previous) && array_key_exists('bg_image', $previous)) {
+        $data['bg_image'] = $previous['bg_image'];
+    }
     update_post_meta( $post_id, 'feedback_form', $data );
 } );

@@ -1,4 +1,5 @@
 <?php
+if (!karpovka_reviews_is_home(get_the_ID())) { include __DIR__.'/page-reviews.php'; return; }
  $v = get_post_meta( get_the_ID(), 'reviews_list', true );
 
 if ( empty( $v ) || empty( $v['reviews'] ) ) return;

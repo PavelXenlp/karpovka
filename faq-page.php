@@ -10,7 +10,9 @@ get_header();
 ?>
 
 
+<main class="faq-page">
 <?php karpovka_render_page_sections(); ?>
+</main>
 
 
 <?php

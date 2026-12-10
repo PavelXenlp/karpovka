@@ -14,7 +14,10 @@
             <a class="btn btn--gold" href="#objects">Выбрать проживание</a>
             <a class="btn btn--ghost" href="#booking">Забронировать</a>
           </div>
+          <?php echo karpovka_social_links_html(karpovka_hero_social_links(get_the_ID()),'c-hero__socials'); ?>
         </div>
+
+        
       </section>
 
       

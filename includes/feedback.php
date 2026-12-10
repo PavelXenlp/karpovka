@@ -1,5 +1,8 @@
 <?php
  $v = get_post_meta( get_the_ID(), 'feedback_form', true );
+if ( get_page_template_slug( get_the_ID() ) === 'dining.php' ) {
+    $v = karpovka_dining_feedback_settings( get_the_ID() );
+}
 
 if ( empty( $v ) ) return;
 
@@ -25,12 +28,14 @@ if ( empty( $v ) ) return;
  $ok_title    = esc_html( $v['ok_title'] ?? '' );
  $ok_text     = esc_html( $v['ok_text'] ?? '' );
  $section_id  = esc_attr( $v['section_id'] ?? 'feedback' );
+ $bg_image    = $v['bg_image'] ?? 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80';
 
 if ( empty( $title ) && empty( $desc ) && empty( $contacts ) ) return;
 ?>
 
+<?php if ( is_page_template( [ 'gift-page.php', 'certificates.php' ] ) && 'contacts' !== $section_id ) : ?><span id="contacts" class="gift-contacts-anchor" aria-hidden="true"></span><?php endif; ?>
 <section class="c-form-section" id="<?php echo $section_id; ?>">
-    <div class="c-form-section__bg"></div>
+    <div class="c-form-section__bg" aria-hidden="true"><?php if ($bg_image) : ?><img class="c-form-section__image" src="<?php echo esc_url($bg_image); ?>" alt="" loading="lazy"><?php endif; ?></div>
     <div class="container">
         <div class="c-form-layout reveal">
 
@@ -68,7 +73,7 @@ if ( empty( $title ) && empty( $desc ) && empty( $contacts ) ) return;
 
             <!-- Правая колонка — форма -->
             <div class="c-form-layout__form-wrap">
-                <form class="c-form" data-callback-form>
+                <form data-form-key="feedback" class="c-form" data-callback-form>
                     <div class="c-form__row c-form__row--2col">
                         <div class="c-form__field">
                             <label for="cf-name"><?php echo $name_label; ?></label>

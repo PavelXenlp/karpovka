@@ -37,6 +37,7 @@ function karpovka_house_card_defaults() {
         'features'          => [],
         'price_prefix'      => 'от',
         'price'             => '',
+        'price_2027'        => '',
         'price_suffix'      => '/ ночь',
         'more_text'         => 'Подробнее',
         'more_link'         => '',
@@ -104,6 +105,7 @@ function karpovka_house_card_box( $post ) {
         <div class="kp-house-grid kp-house-grid--price">
             <p><label><b>Префикс цены</b></label><input type="text" name="karpovka_house_card[price_prefix]" value="<?php echo esc_attr( $card['price_prefix'] ); ?>"></p>
             <p><label><b>Цена</b></label><input type="text" name="karpovka_house_card[price]" value="<?php echo esc_attr( $card['price'] ); ?>"></p>
+            <p><label><b>Цена с 01.01.2027</b></label><input type="text" name="karpovka_house_card[price_2027]" value="<?php echo esc_attr( $card['price_2027'] ); ?>" placeholder="от 15 000 ₽ / ночь"><small>Введите стоимость с единицами измерения. Если поле пустое, блок не показывается.</small></p>
             <p><label><b>Суффикс</b></label><input type="text" name="karpovka_house_card[price_suffix]" value="<?php echo esc_attr( $card['price_suffix'] ); ?>"></p>
         </div>
         <div class="kp-house-grid">
@@ -173,6 +175,7 @@ add_action( 'save_post_karpovka_house', function ( $post_id ) {
         'features'          => karpovka_house_lines( $raw['features'] ?? '' ),
         'price_prefix'      => sanitize_text_field( $raw['price_prefix'] ?? '' ),
         'price'             => sanitize_text_field( $raw['price'] ?? '' ),
+        'price_2027'        => sanitize_text_field( wp_unslash( $raw['price_2027'] ?? '' ) ),
         'price_suffix'      => sanitize_text_field( $raw['price_suffix'] ?? '' ),
         'more_text'         => sanitize_text_field( $raw['more_text'] ?? '' ),
         'more_link'         => esc_url_raw( $raw['more_link'] ?? '' ),

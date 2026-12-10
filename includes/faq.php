@@ -14,6 +14,11 @@
  $btn_link   = $v['btn_link']   ?? '';
  $items      = $v['items']      ?? [];
 
+ if (is_page_template('gift-page.php')) {
+     if (trim($btn_text) === '') $btn_text = 'Все вопросы и ответы';
+     if (trim($btn_link) === '') $btn_link = karpovka_template_url('faq-page.php', '/faq/');
+ }
+
 if ( empty( $items ) && empty( $eyebrow ) && empty( $title ) ) return;
 ?>
 

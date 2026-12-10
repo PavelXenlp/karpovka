@@ -18,8 +18,16 @@ function acc_booking_section_cb( $post ) {
     $submit_text  = $v['submit_text'] ?? 'Отправить заявку';
     $privacy_text = $v['privacy_text'] ?? '';
     $privacy_link = $v['privacy_link'] ?? '';
+    $bg_image = $v['bg_image'] ?? (get_post_meta($post->ID, 'hero_photo', true) ?: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80');
+    $email = $v['email'] ?? 'karpovka59@yandex.ru';
     ?>
 
+    <p><label><b>Фоновая картинка секции</b></label><br>
+        <input type="hidden" name="acc_booking[bg_image]" value="<?php echo esc_attr($bg_image); ?>" data-kp-media>
+    </p>
+    <p><label><b>E-mail для связи</b></label><br>
+        <input type="email" name="acc_booking[email]" value="<?php echo esc_attr($email); ?>" class="regular-text">
+    </p>
     <p>
         <label><b>Бровь</b></label><br>
         <input type="text" name="acc_booking[eyebrow]" value="<?php echo esc_attr( $eyebrow ); ?>" style="width:100%;max-width:500px;">
@@ -237,5 +245,14 @@ add_action( 'save_post', function ( $post_id ) {
         'privacy_link' => esc_url_raw( $raw['privacy_link'] ?? '' ),
     ];
 
+    $previous = get_post_meta($post_id, 'acc_booking', true);
+    foreach (array('bg_image', 'email') as $key) {
+        if (isset($raw[$key]) && is_string($raw[$key])) {
+            $value = wp_unslash($raw[$key]);
+            $data[$key] = $key === 'email' ? sanitize_email($value) : esc_url_raw($value);
+        } elseif (is_array($previous) && array_key_exists($key, $previous)) {
+            $data[$key] = $previous[$key];
+        }
+    }
     update_post_meta( $post_id, 'acc_booking', $data );
 } );

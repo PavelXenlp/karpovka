@@ -92,16 +92,18 @@ if (!is_array($groups) || empty($groups)) return;
 
     /* Поля модалки с fallback на поля карточки */
     $modal_image = $c['modal_image'] ?? ($c['image'] ?? '');
-    $modal_badge = !empty($c['modal_badge']) ? $c['modal_badge'] : ($c['tag_text'] ?? '');
-    $modal_title = !empty($c['modal_title']) ? $c['modal_title'] : ($c['title'] ?? '');
+    $modal_badge = $c['modal_badge'] ?? ($c['tag_text'] ?? '');
+    $modal_title = $c['modal_title'] ?? ($c['title'] ?? '');
     $modal_meta  = $c['modal_meta'] ?? '';
-    if (empty($modal_meta)) {
+    if (!array_key_exists('modal_meta',$c)) {
         $modal_meta = implode(' · ', array_filter([$c['meta1_text'] ?? '', $c['meta2_text'] ?? '']));
     }
     $modal_desc  = $c['modal_desc'] ?? '';
     $modal_items = is_array($c['modal_items'] ?? null) ? $c['modal_items'] : [];
     $cta_text    = $c['cta_text'] ?? 'Забронировать';
-    $cta_link    = $c['cta_link'] ?: '#cta';
+    $cta_link    = trim((string)($c['cta_link'] ?? ''));
+    $is_callback = in_array($cta_link, ['', '#', '#cta', '#booking', '#site-modal-callback'], true);
+    if ($is_callback) $cta_link = '#site-modal-callback';
     $price       = $c['price'] ?? '';
     $price_small = $c['price_small'] ?? '';
 ?>
@@ -165,7 +167,7 @@ if (!is_array($groups) || empty($groups)) return;
                 </p>
                 <?php endif; ?>
 
-                <a href="<?php echo esc_url($link); ?>" class="btn btn--gold js-open-modal-callback">Узнать подробности</a>
+                <?php if ($cta_text !== '') : ?><a href="<?php echo esc_url($cta_link); ?>" class="btn btn--gold<?php echo $is_callback ? ' js-open-modal-callback' : ''; ?>"><?php echo esc_html($cta_text); ?></a><?php endif; ?>
             </div>
         </div>
         <?php endif; ?>

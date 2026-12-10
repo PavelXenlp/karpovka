@@ -93,7 +93,7 @@ if ( empty( $text_raw ) && empty( $title ) ) return;
 </section>
 
 <!-- Попап «Оставить заявку» -->
-<?php if ( $m_title ) : ?>
+<?php if ( $m_title && karpovka_claim_modal('booking') ) : ?>
 <div class="site-modal" id="site-modal-booking" hidden>
     <div class="site-modal__overlay" data-site-modal-close></div>
     <div class="site-modal__dialog">
@@ -108,7 +108,7 @@ if ( empty( $text_raw ) && empty( $title ) ) return;
                     <p class="site-modal__subtitle"><?php echo $m_subtitle; ?></p>
                 <?php endif; ?>
 
-                <form class="site-modal__form" id="site-booking-form" novalidate>
+                <form data-form-key="booking-modal" class="site-modal__form" id="site-booking-form" novalidate>
                     <div class="site-modal__row">
                         <div class="site-modal__field">
                             <label class="site-modal__label" for="bk-name"><?php echo $m_name_l; ?></label>
@@ -123,14 +123,7 @@ if ( empty( $text_raw ) && empty( $title ) ) return;
                         <label class="site-modal__label" for="bk-email"><?php echo $m_email_l; ?></label>
                         <input class="site-modal__input" type="email" id="bk-email" name="email" placeholder="<?php echo $m_email_ph; ?>">
                     </div>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-date"><?php echo $m_date_l; ?></label>
-                        <input class="site-modal__input" type="text" id="bk-date" name="date" placeholder="<?php echo $m_date_ph; ?>">
-                    </div>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-guests"><?php echo $m_guests_l; ?></label>
-                        <input class="site-modal__input" type="text" id="bk-guests" name="guests" placeholder="<?php echo $m_guests_ph; ?>">
-                    </div>
+                    <?php include __DIR__ . '/booking-options.php'; ?>
                     <div class="site-modal__field">
                         <label class="site-modal__label" for="bk-msg"><?php echo $m_msg_l; ?></label>
                         <textarea class="site-modal__textarea" id="bk-msg" name="message" placeholder="<?php echo $m_msg_ph; ?>"></textarea>

@@ -5,6 +5,7 @@ if ( empty( $v ) ) return;
 
  $eyebrow    = esc_html( $v['eyebrow'] ?? '' );
  $title      = $v['title'] ?? '';
+ $title_gold = $v['title_gold'] ?? '';
  $subtitle   = esc_html( $v['subtitle'] ?? '' );
  $section_id = esc_attr( $v['section_id'] ?? 'loyalty' );
  $lead       = esc_html( $v['lead'] ?? '' );
@@ -12,6 +13,8 @@ if ( empty( $v ) ) return;
  $cash_bold  = esc_html( $v['cash_bold'] ?? '' );
  $cash_small = esc_html( $v['cash_small'] ?? '' );
  $items      = $v['items'] ?? [];
+ $button_text = $v['button_text'] ?? 'Активировать бонусную карту';
+ $button_url = $v['button_url'] ?? karpovka_uds_activation_url();
 ?>
 
 <section class="c-offers-loyalty" id="<?php echo $section_id; ?>">
@@ -20,8 +23,8 @@ if ( empty( $v ) ) return;
             <?php if ( $eyebrow ) : ?>
                 <p class="eyebrow"><?php echo $eyebrow; ?></p>
             <?php endif; ?>
-            <?php if ( $title ) : ?>
-                <h2 class="section-title"><?php echo wp_kses_post( $title ); ?></h2>
+            <?php if ( $title || $title_gold ) : ?>
+                <h2 class="section-title"><?php echo wp_kses_post( $title ); ?><?php if ( $title_gold ) : ?> <span class="gold-header"><em><?php echo esc_html( $title_gold ); ?></em></span><?php endif; ?></h2>
             <?php endif; ?>
             <?php if ( $subtitle ) : ?>
                 <p class="section-sub"><?php echo $subtitle; ?></p>
@@ -49,6 +52,10 @@ if ( empty( $v ) ) return;
                         </div>
                     </div>
                 <?php endif; ?>
+
+                <?php if ($button_text && $button_url) : ?>
+            <div class="c-offers-loyalty__activation"><a class="btn btn--gold" href="<?php echo esc_url($button_url); ?>" target="_blank" rel="noopener"><?php echo esc_html($button_text); ?></a></div>
+        <?php endif; ?>
             </div>
 
             <div class="c-offers-loyalty__list">
@@ -73,5 +80,6 @@ if ( empty( $v ) ) return;
                 <?php endforeach; ?>
             </div>
         </div>
+        
     </div>
 </section>

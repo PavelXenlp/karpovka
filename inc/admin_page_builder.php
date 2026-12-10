@@ -36,6 +36,7 @@ function karpovka_page_builder_registries()
 
     $home = array(
         'hero'          => karpovka_section('Главный экран', 'hero', 'hero_main_section_box', 'Заголовок, фон, кнопки и форма бронирования.'),
+        'home_offers'   => array_merge(karpovka_section('Актуальная акция и афиша', 'home-highlights', 'karpovka_home_highlights_box', 'Две промо-панели со слайдами, изображениями и отдельными модальными окнами.'), array('insert_after'=>'hero')),
         'formats'       => karpovka_section('Форматы отдыха', 'stats', 'stories_section_cb', 'Слайдер сценариев и форматов отдыха.'),
         'accommodation' => karpovka_section('Проживание и активный отдых', 'accommodation', 'combined_section_box', 'Карточки проживания и связанный промо-блок.'),
         'spa'           => karpovka_section('SPA-центр', 'spa', 'spa_interactive_section_box', 'Интерактивные вкладки услуг SPA.'),
@@ -51,6 +52,34 @@ function karpovka_page_builder_registries()
     );
 
     return array(
+        'confidentiality.php' => array(
+            'title' => 'Структура страницы обработки персональных данных',
+            'sections' => array(
+                'hero' => $common['hero'],
+                'information' => karpovka_section('Основная информация', 'legal-information', 'karpovka_legal_information_box', 'Текст политики и ссылка на документ.'),
+            ),
+        ),
+        'oferta.php' => array(
+            'title' => 'Структура страницы договора оферты',
+            'sections' => array(
+                'hero' => $common['hero'],
+                'information' => karpovka_section('Основная информация', 'legal-information', 'karpovka_legal_information_box', 'Заголовок и текст договора оферты.'),
+            ),
+        ),
+        'rules-page.php' => array(
+            'title' => 'Структура страницы правил проживания',
+            'sections' => array(
+                'hero' => $common['hero'],
+                'information' => karpovka_section('Правила проживания', 'legal-rules', 'karpovka_legal_rules_box', 'Основной текст правил с заголовками разделов.'),
+            ),
+        ),
+        'legal-page.php' => array(
+            'title' => 'Структура страницы документа',
+            'sections' => array(
+                'hero' => karpovka_section('Главный экран', 'legal-hero', 'karpovka_legal_hero_box', 'Надзаголовок, заголовок, подзаголовок и фоновое изображение.'),
+                'information' => karpovka_section('Основная информация', 'legal-information', 'karpovka_legal_information_box', 'Заголовок, полный текст и ссылка на документ.'),
+            ),
+        ),
         'index.php' => array('title' => 'Структура главной страницы', 'sections' => $home, 'legacy_home_meta' => true),
         'accommodation.php' => array(
             'title' => 'Структура страницы проживания',
@@ -58,12 +87,20 @@ function karpovka_page_builder_registries()
                 'hero' => $common['hero'],
                 'objects' => karpovka_section('Варианты проживания', 'acc-objects', 'acc_objects_section_cb', 'Эко-дома, гостиница и гостевые дома.'),
                 'compare' => karpovka_section('Сравнение форматов', 'acc-compare', 'acc_compare_section_cb', 'Таблица характеристик вариантов проживания.'),
-                'loyalty' => karpovka_section('Программа лояльности', 'offers-loyalty', 'offers_loyalty_section_box', 'Условия и преимущества программы.'),
-                'extras' => karpovka_section('Дополнительные услуги', 'acc-extras', '', 'Дополнительные возможности для гостей.'),
+                'extras' => karpovka_section('Дополнительные услуги', 'acc-extras', 'karpovka_acc_extras_box', 'Фоновая фотография, заголовок, карточки услуг, цены и ссылки.'),
                 'reviews' => $common['reviews'],
                 'articles' => $common['articles'],
                 'faq' => $common['faq'],
+                'loyalty' => array_merge(karpovka_section('Акции и предложения', 'acc-promotions', 'karpovka_acc_promotions_box', 'Короткий текст и кнопка перехода на страницу акций.'), array('adjacent_before'=>'acc_booking')),
                 'acc_booking' => karpovka_section('Подбор проживания', 'acc-booking', 'acc_booking_section_cb', 'Форма подбора и бронирования.'),
+            ),
+        ),
+        'gazebos.php' => array(
+            'title' => 'Структура страницы беседок',
+            'sections' => array(
+                'hero' => $common['hero'],
+                'gazebos' => karpovka_section('Беседки — описание и фотографии', 'bath-detail', 'karpovka_gazebo_details_box', 'Лесная и Большая беседки: фотографии и вручную заполненные характеристики.'),
+                'contacts' => karpovka_section('Контакты и заявка', 'contacts-section', 'contacts_section_mb_callback', 'Контакты для уточнения свободных дат и бронирования.'),
             ),
         ),
         'spa-page.php' => array(
@@ -72,6 +109,7 @@ function karpovka_page_builder_registries()
                 'hero' => $common['hero'],
                 'formats' => karpovka_section('Кратко о SPA', 'stats', 'stories_section_cb', 'Основные факты и направления.'),
                 'pools' => karpovka_section('Бассейны и водная зона', 'spa-detail', 'spa_detail_render_box', 'Описание бассейнов и водной зоны.'),
+                'sauna' => karpovka_section('Финская сауна', 'bath-detail', 'bath_details_mb_callback', 'Описание, фотографии и характеристики сауны, перенесённые из банного комплекса.'),
                 'programs' => karpovka_section('SPA-программы', 'spa-programs', 'spa_programs_section_cb', 'Программы и ритуалы.'),
                 'massage' => karpovka_section('Массаж', 'spa-massage', 'spa_massage_render_box', 'Ручной и аппаратный массаж.'),
                 'salt' => karpovka_section('Соляная комната', 'spa-detail-solt', 'spa_salt_render_box', 'Галотерапия и условия посещения.'),
@@ -109,7 +147,8 @@ function karpovka_page_builder_registries()
                 'reviews' => $common['reviews'],
                 'articles' => $common['articles'],
                 'faq' => $common['faq'],
-                'cta' => $common['cta'],
+                'promotions' => array_merge(karpovka_section('Акции и предложения', 'acc-promotions', 'karpovka_acc_promotions_box', 'Короткий текст и ссылка на страницу акций.'), array('insert_before'=>'cta')),
+                'cta' => karpovka_section('Форма заявки на мероприятие', 'feedback', 'feedback_form_section_box', 'Нижняя форма, к которой ведёт кнопка «Обсудить мероприятие».'),
             ),
         ),
         'recreation.php' => array(
@@ -154,6 +193,7 @@ function karpovka_page_builder_registries()
                 'reviews' => $common['reviews'],
                 'articles' => $common['articles'],
                 'faq' => $common['faq'],
+                'promotions' => array_merge(karpovka_section('Акции и предложения', 'acc-promotions', 'karpovka_acc_promotions_box', 'Короткий текст и ссылка на страницу акций.'), array('insert_before'=>'cta')),
                 'cta' => karpovka_section('Форма заявки', 'feedback', 'feedback_form_section_box', 'Форма заявки на мероприятие.'),
             ),
         ),
@@ -182,8 +222,8 @@ function karpovka_page_builder_registries()
             'title' => 'Структура страницы отзывов',
             'sections' => array(
                 'hero' => $common['hero'],
-                'rating' => karpovka_section('Рейтинг', 'rating', '', 'Сводный рейтинг гостей.'),
-                'list' => karpovka_section('Список отзывов', 'reviews-list', 'reviews_list_section_box', 'Фильтры и карточки отзывов.'),
+                'rating' => karpovka_section('Рейтинг', 'rating', 'karpovka_yandex_rating_box', 'Количество отзывов с автоматическим обновлением; оформление и оценки 5 сохранены.'),
+                'list' => karpovka_section('Список отзывов', 'reviews-list', 'reviews_list_section_box', 'Импорт JSON, фотографии, сетка по 6, показ ещё и пагинация.'),
                 'platforms' => karpovka_section('Отзывы на площадках', 'platforms', 'platforms_section_box', 'Ссылки на внешние площадки.'),
                 'review_cta' => karpovka_section('Оставить отзыв', 'cta-review', 'cta_review_section_box', 'Форма и призыв оставить отзыв.'),
             ),
@@ -210,7 +250,6 @@ function karpovka_page_builder_registries()
                 'popular' => karpovka_section('Популярные статьи', 'articles-popular', 'ap_box_cb', 'Выбор существующих статей.'),
                 'all' => karpovka_section('Все статьи', 'articles-all', 'karpovka_articles_all_note', 'Автоматический список опубликованных статей.'),
                 'about' => karpovka_section('О загородном отдыхе', 'articles-about', 'articles_seo_section_box', 'SEO-текст и форма заявки.'),
-                'cta' => $common['cta'],
             ),
         ),
         'house.php' => array(
@@ -250,6 +289,7 @@ function karpovka_page_builder_registries()
             'sections' => array(
                 'hero'          => $common['hero'],
                 'loyalty_one'   => karpovka_section('Введение (кешбэк + карта)', 'loyalty-one',   'kp_loyalty_one_box_cb',   'Изображение слева, заголовок и текст справа.'),
+                'gift_two'      => karpovka_section('Бонусная карта UDS', 'gift-two', 'kp_gift_two_box_cb', 'Текст, шаги подключения и QR-код бонусной карты.'),
                 'loyalty_two'   => karpovka_section('Система статусов',         'loyalty-two',   'kp_loyalty_two_box_cb',   'Заголовок секции и 6 карточек статусов.'),
                 'loyalty_three' => karpovka_section('Правила и условия',        'loyalty-three', 'kp_loyalty_three_box_cb', 'Карточки с правилами начисления/списания.'),
                 'faq'          => $common['faq'],
@@ -261,10 +301,9 @@ function karpovka_page_builder_registries()
             'title' => 'Структура страницы Подарочные сертификаты',
             'sections' => array(
                 'hero'          => $common['hero'],
-                'gift_one'   => karpovka_section( 'Сертификаты — слайдер',        'gift-one',  'kp_gift_one_box_cb',  'Заголовок, слайдер сертификатов, CTA.' ),
-                'gift_two'   => karpovka_section( 'Бонусная карта UDS',         'gift-two',  'kp_gift_two_box_cb',  'Заголовок, текст, шаги, QR-код.' ),
+                'gift_one'   => karpovka_section( 'Конструктор сертификата', 'certificate-builder', 'karpovka_certificate_builder_box', 'Дизайны, суммы, пожелания и оформление заявки.' ),
                 'faq'          => $common['faq'],
-                'feedback'     => karpovka_section( 'Обратная связь', 'feedback', 'feedback_form_section_box', 'Форма обращения.' ),
+                'feedback'     => karpovka_section( 'Помощь с сертификатом', 'certificate-help', 'kp_faq_help_box_cb', 'Телефон, почта и Telegram для вопросов по оформлению.' ),
             ),
         ),
     );
@@ -306,13 +345,44 @@ function karpovka_builder_meta_keys($registry)
     return array('_karpovka_section_order', '_karpovka_hidden_sections');
 }
 
+function karpovka_complete_page_layout($saved, $registry)
+{
+    $default = array_keys($registry['sections']);
+    $layout = is_array($saved) ? array_values(array_intersect($saved, $default)) : array();
+    foreach (array_diff($default, $layout) as $key) {
+        $before = $registry['sections'][$key]['insert_before'] ?? '';
+        $index = $before !== '' ? array_search($before, $layout, true) : false;
+        if ($index === false && !empty($registry['sections'][$key]['insert_after'])) {
+            $after = array_search($registry['sections'][$key]['insert_after'], $layout, true);
+            if ($after !== false) $index = $after + 1;
+        }
+        if ($index === false) $layout[] = $key;
+        else array_splice($layout, $index, 0, array($key));
+    }
+    foreach ($registry['sections'] as $key => $section) {
+        $before = $section['adjacent_before'] ?? '';
+        if ($before === '' || !in_array($before, $layout, true)) continue;
+        $layout = array_values(array_diff($layout, array($key)));
+        array_splice($layout, array_search($before, $layout, true), 0, array($key));
+    }
+    return $layout;
+}
+
 function karpovka_get_page_layout($post_id, $registry)
 {
     list($order_key) = karpovka_builder_meta_keys($registry);
-    $default = array_keys($registry['sections']);
     $saved   = get_post_meta($post_id, $order_key, true);
-    $saved   = is_array($saved) ? array_values(array_intersect($saved, $default)) : array();
-    return array_merge($saved, array_values(array_diff($default, $saved)));
+    // Move existing home layouts once; subsequent manual ordering stays available.
+    if (!empty($registry['legacy_home_meta']) && isset($registry['sections']['home_offers'])
+        && !get_post_meta($post_id, '_karpovka_home_offers_under_hero_v1', true)) {
+        $saved = karpovka_complete_page_layout($saved, $registry);
+        $saved = array_values(array_diff($saved, array('home_offers')));
+        $hero_index = array_search('hero', $saved, true);
+        array_splice($saved, $hero_index === false ? 0 : $hero_index + 1, 0, array('home_offers'));
+        update_post_meta($post_id, $order_key, $saved);
+        update_post_meta($post_id, '_karpovka_home_offers_under_hero_v1', 1);
+    }
+    return karpovka_complete_page_layout($saved, $registry);
 }
 
 function karpovka_get_hidden_page_sections($post_id, $registry)
@@ -332,6 +402,7 @@ function karpovka_render_page_sections()
     }
 
     $post_id = get_the_ID();
+    $GLOBALS['karpovka_rendered_modals'] = [];
     $hidden  = karpovka_get_hidden_page_sections($post_id, $registry);
     $render  = static function ($include_file, $globals) {
         foreach ($globals as $name => $value) {
@@ -340,6 +411,7 @@ function karpovka_render_page_sections()
         include $include_file;
     };
 
+    $parts = [];
     foreach (karpovka_get_page_layout($post_id, $registry) as $section_key) {
         if (in_array($section_key, $hidden, true) || ! isset($registry['sections'][$section_key])) {
             continue;
@@ -347,9 +419,12 @@ function karpovka_render_page_sections()
         $section = $registry['sections'][$section_key];
         $include = trailingslashit(get_template_directory()) . $section['include'];
         if (is_readable($include)) {
+            ob_start();
             $render($include, isset($section['global']) ? $section['global'] : array());
+            $parts[$section_key] = ob_get_clean();
         }
     }
+    echo function_exists('karpovka_repair_section_links') ? karpovka_repair_section_links($parts, $post_id) : implode('', $parts);
 }
 
 function karpovka_home_sections()
@@ -883,7 +958,7 @@ function karpovka_save_page_builder($post_id)
         ? explode(',', sanitize_text_field(wp_unslash($_POST['karpovka_section_order'])))
         : array();
     $order = array_values(array_intersect($raw_order, $valid));
-    $order = array_merge($order, array_values(array_diff($valid, $order)));
+    $order = karpovka_complete_page_layout($order, $registry);
     $enabled = isset($_POST['karpovka_enabled_sections']) && is_array($_POST['karpovka_enabled_sections'])
         ? array_map('sanitize_key', wp_unslash($_POST['karpovka_enabled_sections']))
         : array();

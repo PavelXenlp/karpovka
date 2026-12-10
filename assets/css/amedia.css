@@ -1,0 +1,354 @@
+/* Новая стоимость задаётся отдельно для каждого варианта проживания. */
+.house-future-price {
+  box-sizing: border-box;
+  width: fit-content;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border: 1px solid #c8a46c;
+  background: rgba(200, 169, 110, 0.25);
+  color: #c8a96e;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.acc-card__foot > .house-future-price { flex-basis: 100%; }
+.house-booking__head > .house-future-price { grid-column: 1 / -1; }
+.house-booking__head .house-future-price b { font: inherit; font-weight: 700; }
+.house-rate p.house-future-price { color: #283d32; }
+.c-cta-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.c-cta-review__main > .c-cta-review__actions { margin-top: 16px; }
+.c-cta-review__text { margin-bottom: 20px; }
+.c-cta-review .c-cta-review__overlay {
+  background: linear-gradient(90deg, rgba(9,45,34,.65), rgba(9,45,34,.52) 55%, rgba(9,45,34,.65));
+  pointer-events: none;
+  z-index: 1;
+}
+.c-cta-review > .container { position: relative; z-index: 2; }
+.c-cta-review .c-cta-review__text { color: rgba(248,245,238,.94); }
+.c-cta-review__actions .btn--ghost { background: rgb(14 51 43 / 44%); }
+/* Фотография остаётся непрозрачной; затемнение сосредоточено под текстом. */
+.c-hero__photo, .hero__bg img, .hero__bg video, .acc-hero__photo { opacity: 1; }
+.c-hero .c-hero__overlay, .hero .hero__overlay, .acc-hero .acc-hero__overlay,
+.house-page .house-hero__overlay, .c-fishing-hero .c-fishing-hero__overlay {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.647) 0%, rgba(0, 0, 0, 0.444) 28%, rgba(0, 0, 0, 0.192) 44%, transparent 56%);
+}
+.c-hero__content > .c-hero__title, .c-hero__content > .section-sub { max-width: 540px; text-shadow: 0 2px 10px rgba(0, 0, 0, .55); }
+@media (max-width: 768px) {
+  .c-hero, .hero { align-items: flex-end; }
+  .c-hero .c-hero__overlay, .hero .hero__overlay, .acc-hero .acc-hero__overlay,
+  .house-page .house-hero__overlay, .c-fishing-hero .c-fishing-hero__overlay {
+    background: linear-gradient(0deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.62) 32%, rgba(0,0,0,.12) 56%, transparent 70%);
+  }
+  .c-hero__content { padding-top: 200px !important; }
+}
+.gift-contacts-anchor { display: block; height: 0; scroll-margin-top: 110px; }
+/* Главная: фотография/видео hero без наложений на любом экране. */
+.hero .hero__overlay { display: none; background: none; }
+.hero::before { content: none; display: none; background: none; }
+.hero .hero__bg { background: none; }
+.hero .hero__bg img, .hero .hero__bg video { opacity: 1; filter: none; }
+/* Единый фактический размер кругов, в том числе Telegram и MAX. */
+.socials { flex-wrap: wrap; }
+.socials .social { box-sizing: border-box; width: 32px; height: 32px; min-width: 32px; flex: 0 0 32px; padding: 0; border: 0; background: none; line-height: 1; }
+.socials .social__icon { display: block; width: 32px; height: 32px; flex: 0 0 32px; }
+.hero .hero__socials { display: flex; }
+.house-hero .c-hero__socials, .acc-hero .c-hero__socials { margin-top: 24px; }
+/* Контактные строки: общие отступы с адресом, телефоном и почтой. */
+.contacts-section .contact-item--socials .c-contacts-socials {
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+}
+.c-form-section { scroll-margin-top: 110px; }
+.acc-category-anchor { display: block; height: 0; scroll-margin-top: 110px; }
+.gazebos-page, .gazebos-page *, .gazebos-page *::before, .gazebos-page *::after,
+.acc-extras, .acc-extras *, .acc-extras *::before, .acc-extras *::after { border-radius: 0 !important; }
+.gazebos-page [id] { scroll-margin-top: 110px; }
+.gazebos-page [data-gazebo-gallery] { touch-action: pan-y; }
+.gazebos-page .c-bath-detail__gallery-slide { min-width: 0; }
+.gazebos-page .c-dining-features__num { width: 48px; height: 48px; flex: 0 0 48px; white-space: nowrap; }
+.gazebos-page .c-spa-detail__layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.gazebos-page .c-spa-detail__media, .gazebos-page .c-spa-detail__text { min-width: 0; }
+.gazebos-page [data-gazebo-gallery], .gazebos-page .c-bath-detail__gallery-track { direction: ltr; width: 100%; }
+.gazebos-page .c-bath-detail__gallery-slide { flex: 0 0 100%; max-width: 100%; }
+.gazebos-page .c-spa-detail__feature-text { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 768px) { .gazebos-page .c-spa-detail__layout { grid-template-columns: minmax(0, 1fr); } }
+/* Окно движется целиком; скролл только у внешнего слоя, фон заблокирован JS. */
+:is(.site-modal, .review-modal, .map-modal, .acc-modal, .spa-prog-modal, .bath-modal, .dining-modal, .act-modal, .events-modal, .offers-modal, .fishing-modal) {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 16px;
+  isolation: isolate;
+}
+:is(.site-modal, .review-modal, .map-modal, .acc-modal, .spa-prog-modal, .bath-modal, .dining-modal, .act-modal, .events-modal, .offers-modal, .fishing-modal)[hidden] { display: none !important; }
+:is(.site-modal, .review-modal, .map-modal, .acc-modal, .spa-prog-modal, .bath-modal, .dining-modal, .act-modal, .events-modal, .offers-modal, .fishing-modal) > [class$="__overlay"] {
+  position: fixed !important;
+  inset: 0;
+  z-index: 0;
+}
+:is(.site-modal, .review-modal, .map-modal, .acc-modal, .spa-prog-modal, .bath-modal, .dining-modal, .act-modal, .events-modal, .offers-modal, .fishing-modal) > [class$="__dialog"] {
+  flex: 0 0 auto;
+  margin-block: auto;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.review-modal__text { overflow-wrap: anywhere; font-family: var(--sans, sans-serif); font-style: normal; }
+.review-modal__text p { margin: 0 0 16px; }
+[data-review], .c-review { cursor: pointer; }
+[data-review]:focus-visible, .c-review:focus-visible { outline: 2px solid #c8a46c; outline-offset: 4px; }
+
+/* iOS: нативная ширина полей Safari не должна растягивать grid/flex-колонки.
+   Блок изолирован от Android; количество колонок задают прежние медиазапросы. */
+@supports (-webkit-touch-callout: none) {
+  :is(form, .c-form-layout__form-wrap, .site-modal__body, .acc-form,
+      .r-form, .f-form, .house-booking, .certificate-builder__form),
+  form :is(fieldset, .booking__field, .site-modal__field, .site-modal__row,
+      .c-form__field, .c-form__row, .c-form__select-wrap,
+      .acc-form__field, .acc-form__row, .r-form__field, .r-form__row,
+      .f-form__field, .f-form__row, .house-booking__field,
+      .house-booking__dates, .certificate-field, .certificate-builder__row) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="range"]):not([type="color"]), textarea, select) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  form :is(input[type="date"], input[type="time"], input[type="datetime-local"], input[type="month"], input[type="week"]) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-height: 46px;
+  }
+  form input::-webkit-date-and-time-value {
+    min-width: 0;
+    text-align: left;
+  }
+  form input::-webkit-datetime-edit {
+    min-width: 0;
+    padding: 0;
+  }
+
+  /* Ширина формы считается от модального окна, а не от единиц cqi. */
+  .site-modal > .site-modal__dialog {
+    width: min(520px, 100%);
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.c-spa-price__notes { margin-top: 28px; color: var(--secondary-text-color, #c3cec7); font-size: 14px; line-height: 1.7; }
+.c-spa-price__wrap.c-spa-price__notes { display: block; margin-top: 28px; overflow: visible; }
+.c-spa-price__notes > p { max-width: none; margin: 0 0 12px; }
+.c-spa-price__notes > p:last-child { margin-bottom: 0; }
+.acc-promotions { padding: 64px 0; background: var(--navy-800, #17493c); text-align: center; }
+.acc-promotions .section-title { color: var(--cream, #f8f5ee); }
+.acc-promotions__text { max-width: 760px; margin: 20px auto 28px; color: rgba(248,245,238,.8); line-height: 1.7; }
+.certificate-help .f-help { background-color: rgba(18, 61, 52, 0.92); background-image: none; filter: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.faq-page .f-faq { padding-top: clamp(48px, 6vw, 80px); }
+.faq-page .f-faq__head { margin-bottom: clamp(24px, 4vw, 48px); }
+.faq-page .f-faq__head .section-sub { max-width: 760px; white-space: normal; }
+.faq-page .f-cats__inner { padding-top: 14px !important; }
+.faq-page .f-help { background-image: none; filter: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Статьи: те же фон, рамка и цвета текста, что у карточек отзывов. */
+.c-article-card,
+.c-article-sidebar .c-sidebar-card { background: #143c32; border: 1px solid rgba(200,164,108,.24); border-radius: 0; box-shadow: none; color: #e8eee9; }
+.c-article-card:hover { box-shadow: none; border-color: rgba(200,164,108,.5); }
+.c-article-card__title, .c-article-card__title a { color: #f8f5ee; }
+.c-article-card__desc { color: #e8eee9; }
+.c-article-card__read, .c-article-card__meta { color: #bacbc2; }
+.c-article-sidebar .c-sidebar-card__text { color: #bacbc2; }
+.c-article-card__link { color: var(--gold, #c8a46c); }
+.c-article-card__cat { color: #123d34; }
+
+/* Ссылка покрывает карточку: работают обычный клик, новая вкладка и клавиатура. */
+.c-article-card { position: relative; cursor: pointer; }
+.c-article-card .c-article-card__body, .c-article-card .c-article-card__link { position: static; }
+.c-article-card__link::after { content: ''; position: absolute; inset: 0; z-index: 3; }
+.c-article-card:focus-within { outline: 2px solid var(--gold, #c8a46c); outline-offset: -2px; }
+.article-card-cover { position: absolute; inset: 0; z-index: 3; }
+.article-card-cover:focus-visible { outline: 2px solid var(--gold, #c8a46c); outline-offset: -3px; }
+.acc-row__title a::after { z-index: 3; }
+
+/* Маршрут: фотография без зелёной маски, непрозрачные текстовые карточки. */
+.c-directions .c-dir-layout__media-fade { display: none; }
+.c-directions .c-dir-layout__img {  filter: none; }
+.c-directions .c-dir-step { background: #143c32; border-color: rgba(200,164,108,.3); }
+.c-directions .c-dir-step:hover { background: #194539; border-color: rgba(200,164,108,.5); }
+.c-directions .c-dir-step__lead, .c-directions .c-dir-step__list li { color: #e8eee9; }
+.c-directions .c-dir-step__header p { color: #bacbc2; }
+
+.c-sidebar-share__link { position: relative; color: var(--gold, #c8a46c); }
+.c-rating__dynamic-star { position: relative; display: block; width: 32px; height: 32px; }
+.c-rating__dynamic-star .c-rating__star { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-rating__dynamic-star .c-rating__star--base { fill: rgba(200,164,108,.2); }
+.c-rating__dynamic-star .c-rating__star--fill { clip-path: inset(0 calc(100% - var(--star-fill)) 0 0); }
+.c-rating__source { align-self: center; color: #e8eee9; font-size: 16px; line-height: 1.7; }
+.c-rating__source p { margin: 0 0 16px; }
+.c-rating__source .c-rating__updated { color: #bacbc2; font-size: 13px; }
+.c-platforms__card { box-sizing: border-box; min-width: 0; }
+.c-platforms__name { overflow-wrap: anywhere; }
+.c-platforms__card > .c-platforms__rating { margin-left: auto; flex-shrink: 0; gap: 8px; font-size: 26px; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.c-platforms__card > .c-platforms__rating .c-rating__star { width: 24px; height: 24px; }
+@media (max-width: 480px) {
+  .c-platforms__card { gap: 12px; }
+  .c-platforms__card > .c-platforms__rating { font-size: 23px; gap: 6px; }
+  .c-platforms__card > .c-platforms__rating .c-rating__star { width: 22px; height: 22px; }
+}
+.c-article-sidebar .c-sidebar-share { gap: 16px; }
+.c-article-sidebar .c-sidebar-share__link { width: 48px; height: 48px; padding: 0; border: 0; background: transparent; box-shadow: none; transition: color .2s, transform .2s; }
+.c-article-sidebar .c-sidebar-share__link svg { width: 30px; height: 30px; }
+.c-article-sidebar .c-sidebar-share__link:hover { background: transparent; color: #f8f5ee; transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .c-article-sidebar .c-sidebar-share__link:hover { transform: none; } }
+.c-sidebar-share__link:focus-visible { outline: 2px solid var(--gold, #c8a46c); outline-offset: 3px; }
+.c-sidebar-share__notice { position: absolute; bottom: calc(100% + 10px); right: 0; z-index: 10; width: max-content; max-width: min(260px, calc(100vw - 40px)); padding: 10px 14px; background: #0e332b; border: 1px solid rgba(200,164,108,.5); color: #f8f5ee; font-size: 13px; line-height: 1.5; text-align: center; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s; }
+.c-sidebar-share__link.is-copied .c-sidebar-share__notice { opacity: 1; visibility: visible; }
+
+/* Фотографии без плотного зелёного наложения: нейтральное затемнение, как в FAQ. */
+.c-articles-seo__overlay, .acc-feature__overlay,
+.c-cta-review__overlay, .c-form-section__bg::after { background: #00000075; }
+.c-article-related__bg, .c-articles-popular__bg { width: 100%; opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; }
+.c-article-related:has(> .c-article-related__bg)::before,
+.c-articles-popular:has(> .c-articles-popular__bg)::before { content: ''; position: absolute; inset: 0; z-index: 1; background: #00000075; pointer-events: none; }
+
+/* Полноширинный фон каждой сезонной группы активностей. */
+.c-act-grid > :is(.c-spa-programs__bg, .c-spa-massage__bg) { inset: 0; width: 100%; height: 100%; opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; pointer-events: none; }
+.c-act-grid > :is(.c-spa-programs__bg, .c-spa-massage__bg) img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 1; filter: none; }
+.c-act-grid > :is(.c-spa-programs__bg, .c-spa-massage__bg):has(img)::after { content: ''; position: absolute; inset: 0; background: #00000075; }
+
+/* Управляемый фон формы и нейтральное затемнение дополнительных услуг. */
+.c-form-section__bg { background-image: none; }
+.c-form-section__image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* Проживание: оформление нижней формы как у формы мероприятий. */
+.acc-booking--photo .acc-form {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.acc-booking--photo .acc-booking__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.acc-booking--photo .acc-booking__copy { min-width: 0; }
+.acc-booking--photo .c-form-layout__contacts a { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .acc-booking--photo .acc-booking__inner { grid-template-columns: minmax(0, 1fr); }
+}
+.acc-extras > .acc-bg { opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; }
+.acc-extras > .acc-bg__overlay { background: #00000075; }
+
+/* СПА-программы: фотография во всю ширину без зелёной градиентной маски. */
+.c-spa-programs > .c-spa-programs__bg { inset: 0; width: 100%; height: 100%; opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; }
+.c-spa-programs > .c-spa-programs__bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.c-spa-programs > .c-spa-programs__bg:has(img)::after { content: ''; position: absolute; inset: 0; background: #00000075; pointer-events: none; }
+
+/* Виды массажа: полноширинная фотография с таким же затемнением, как в FAQ. */
+.c-spa-massage:not(.c-act-grid) > .c-spa-massage__bg { inset: 0; width: 100%; height: 100%; opacity: 1; filter: none; -webkit-mask-image: none; mask-image: none; }
+.c-spa-massage:not(.c-act-grid) > .c-spa-massage__bg img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.c-spa-massage:not(.c-act-grid) > .c-spa-massage__bg:has(img)::after { content: ''; position: absolute; inset: 0; background: #00000075; pointer-events: none; }
+.c-spa-massage:not(.c-act-grid) :is(.c-spa-massage__item-desc, .c-spa-massage__item-dur, .section-sub) { color: #e8eee9; }
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__layout { grid-template-columns: minmax(0,1fr); gap: 0; max-width: 1000px; margin-inline: auto; }
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__visual:empty { display: none; }
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__content { min-width: 0; text-align: center; }
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__list { width: 100%; box-sizing: border-box; margin: 0 auto 36px; padding: 8px clamp(16px,3vw,30px); text-align: left; }
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__item { padding-inline: 0; gap: clamp(12px,3vw,32px); }
+
+/* Полупрозрачные блоки на фото — как дополнительные услуги проживания. */
+.c-spa-massage:not(.c-act-grid) .c-spa-massage__list,
+.c-spa-programs:has(> .c-spa-programs__bg img) .c-spa-program,
+.c-act-grid .c-act-card { background: rgb(17 52 45 / 43%); border: 1px solid rgba(200,164,108,.18); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.acc-extra { -webkit-backdrop-filter: blur(6px); }
+.c-spa-price__card-row { gap: 16px; align-items: start; }
+.c-spa-price__card-row > span { min-width: 0; overflow-wrap: anywhere; }
+.c-spa-price__card-row > strong { flex: 0 0 auto; white-space: nowrap; }
+.site-review-rating__stars { display: flex; gap: 6px; width: fit-content; }
+.site-review-rating .site-review-rating__choice { position: relative; display: block; margin: 0; padding: 0; width: 40px; cursor: pointer; }
+.site-review-rating__choice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.site-review-rating__choice > span { display: block; color: #819b8a; font: 36px/1.2 Georgia, serif; pointer-events: none; }
+.site-review-rating__choice.is-filled > span { color: var(--gold, #c8a46c); }
+.site-review-rating__choice input:focus-visible + span { outline: 2px solid var(--gold, #c8a46c); outline-offset: 2px; }
+.site-review-rating__caption { display: block; margin-top: 8px; color: var(--cream, #f8f5ee); font-size: 13px; }
+.site-submission-message { margin: 16px 0 0; color: #f8f5ee; font: 14px/1.6 var(--sans, sans-serif); overflow-wrap: anywhere; }
+.site-submission-message.is-error { color: #ffb6a8; }
+/* Календарь и гости раскрываются в потоке формы: прокручивается всё окно. */
+.booking-range { min-width: 0; }
+.booking-range [data-range-display] { cursor: pointer; }
+.booking-range__panel { margin-top: 12px; padding: 16px; background: var(--navy-900, #0e332b); border: 1px solid rgba(200,164,108,.45); color: var(--cream, #f8f5ee); }
+.booking-range__panel[hidden] { display: none; }
+.booking-range__head { display: grid; grid-template-columns: 36px minmax(0,1fr) 36px; align-items: center; text-align: center; gap: 8px; }
+.booking-range__head strong { color: var(--cream, #f8f5ee); font-size: 15px; text-transform: capitalize; }
+.booking-range__head button, .booking-range__footer button { border: 1px solid rgba(200,164,108,.4); background: transparent; color: var(--gold, #c8a46c); padding: 7px 10px; cursor: pointer; }
+.booking-range__head button:disabled, .booking-range__footer button:disabled { opacity: .35; cursor: default; }
+.booking-range__hint { margin: 12px 0; color: #d3ddd5; font-size: 12px; line-height: 1.5; }
+.booking-range__week, .booking-range__days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 3px; }
+.booking-range__week { margin-bottom: 6px; text-align: center; color: var(--gold, #c8a46c); font-size: 11px; }
+.booking-range__days .booking-range__day { min-width: 0; min-height: 36px; padding: 6px 0; border: 0; background: transparent; color: #f8f5ee; cursor: pointer; font: 13px/1.4 var(--sans, sans-serif); }
+.booking-range__days .booking-range__day.is-other-month { color: #8ca99a; }
+.booking-range__days .booking-range__day.is-today { outline: 1px solid rgba(200,164,108,.6); outline-offset: -1px; }
+.booking-range__days .booking-range__day.is-between { background: rgba(200,164,108,.24); color: #f8f5ee; }
+.booking-range__days .booking-range__day:is(.is-start,.is-end) { background: var(--gold, #c8a46c); color: #0e332b; font-weight: 700; }
+.booking-range__days .booking-range__day:disabled { opacity: .3; cursor: default; }
+.booking-range__days button:focus-visible, .booking-range__panel button:focus-visible { outline: 2px solid #f8f5ee; outline-offset: 1px; }
+.booking-range__footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; }
+#site-booking-form .booking-guests { position: static; width: 100%; min-width: 0; max-width: none; height: auto; max-height: none; overflow: visible; margin-top: 12px; box-sizing: border-box; border-radius: 0; }
+.booking-range button, .booking-range__panel { border-radius: 0; }
+#site-booking-form .booking-guests[hidden] { display: none; }
+#site-booking-form .booking-guests__rooms { max-height: none; overflow: visible; }
+#site-booking-form .booking-guests__counters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#site-booking-form .booking-guests__footer { flex-wrap: wrap; }
+#site-booking-form .booking-guests :is(button, .booking-guests__stepper) { border-radius: 0; }
+@media (max-width: 380px) { .booking-range__panel { padding: 10px; } #site-booking-form .booking-guests__counters { grid-template-columns: minmax(0,1fr); } }
+/* Акции на главной: отступы увеличены только у этого блока. */
+#offers-home-promotions .c-offers-grid { gap: 28px; }
+@media (max-width: 1024px) { #offers-home-promotions .c-offers-grid { gap: 22px; } }
+@media (max-width: 768px) { #offers-home-promotions .c-offers-grid { gap: 20px; } }
+
+/* Исходный фон каждого вида формы остаётся одинаковым во всех состояниях. */
+.c-form__field, .c-form__select-wrap { --kp-field-bg: rgba(255,255,255,.06); }
+.acc-form__field, .r-form__field, .f-form__field, .contacts2__form { --kp-field-bg: rgba(10,40,34,.5); }
+.booking__field { --kp-field-bg: rgba(10,40,34,.6); }
+.site-modal__form { --kp-field-bg: rgba(255,255,255,.04); }
+.certificate-field { --kp-field-bg: #173f36; }
+:is(form, .certificate-field) :is(
+  input:not([type]), input[type="text"], input[type="email"], input[type="tel"],
+  input[type="password"], input[type="url"], input[type="search"], input[type="number"],
+  input[type="date"], input[type="time"], input[type="datetime-local"],
+  input[type="month"], input[type="week"], textarea, select
+) {
+  background-color: var(--kp-field-bg) !important;
+}
+:is(form, .certificate-field) :is(
+  input:not([type]), input[type="text"], input[type="email"], input[type="tel"],
+  input[type="password"], input[type="url"], input[type="search"], input[type="number"],
+  input[type="date"], input[type="time"], input[type="datetime-local"],
+  input[type="month"], input[type="week"], textarea, select
+):focus {
+  border-color: var(--gold, #c8a46c) !important;
+  outline: none;
+  box-shadow: none;
+}
+/* Переход удерживает исходную полупрозрачность вместо заливки браузера. */
+:is(form, .certificate-field) :is(input, textarea, select):is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: currentColor !important;
+  -webkit-box-shadow: none !important;
+  box-shadow: none !important;
+  transition: background-color 999999s ease-out, color 999999s ease-out, border-color .25s ease !important;
+}

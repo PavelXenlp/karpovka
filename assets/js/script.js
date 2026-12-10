@@ -835,59 +835,8 @@ document.querySelectorAll('[data-marquee]').forEach((track) => {
   window.addEventListener('load', syncAll);
   window.addEventListener('resize', syncAll);
 
-  // ─ Попап с полным текстом ─
-  const modal = document.querySelector('[data-review-modal]');
-  if (!modal) return;
-  const mStars = modal.querySelector('[data-review-modal-stars]');
-  const mText = modal.querySelector('[data-review-modal-text]');
-  const mName = modal.querySelector('[data-review-modal-name]');
-  const mDate = modal.querySelector('[data-review-modal-date]');
+  // Полный отзыв открывается общим обработчиком в review-modal.js.
 
-  const CLOSE_DUR = 260; // синхронно с анимацией reviewModalOut в styles2.css
-  let closeTimer = null;
-
-  const openModal = (review) => {
-    if (closeTimer) {
-      window.clearTimeout(closeTimer); // прервать незавершённое закрытие
-      closeTimer = null;
-    }
-    modal.classList.remove('is-closing');
-    const stars = review.querySelector('.review__stars');
-    const text = review.querySelector('.review__text');
-    const name = review.querySelector('.review__name');
-    const date = review.querySelector('.review__date');
-    if (mStars) mStars.textContent = stars ? stars.textContent : '';
-    // innerHTML — сохраняем переносы <br>; контент наш, доверенный
-    if (mText) mText.innerHTML = text ? text.innerHTML : '';
-    if (mName) mName.textContent = name ? name.textContent : '';
-    if (mDate) mDate.textContent = date ? date.textContent : '';
-    modal.hidden = false;
-    window.__lockScroll();
-  };
-
-  const closeModal = () => {
-    if (modal.hidden || modal.classList.contains('is-closing')) return;
-    modal.classList.add('is-closing'); // запускает анимацию исчезновения
-    closeTimer = window.setTimeout(() => {
-      modal.hidden = true;
-      modal.classList.remove('is-closing');
-      window.__unlockScroll();
-    }, CLOSE_DUR);
-  };
-
-  // Клик по «Читать полностью» — делегирование, работает и на клонах Swiper
-  el.addEventListener('click', (event) => {
-    const toggle = event.target.closest('[data-review-toggle]');
-    if (!toggle) return;
-    const review = toggle.closest('[data-review]');
-    if (review) openModal(review);
-  });
-
-  // Закрытие: оверлей, крестик, Esc
-  modal.querySelectorAll('[data-review-modal-close]').forEach((btn) => btn.addEventListener('click', closeModal));
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !modal.hidden) closeModal();
-  });
 })();
 
 // ─── FAQ: аккордеон ───────────────────────────────────────
@@ -933,7 +882,7 @@ document.querySelectorAll('[data-faq]').forEach((faq) => {
 
 // ─── Форма быстрого бронирования ──────────────────────────
 document.querySelectorAll('[data-booking-guests]').forEach((guestPicker) => {
-  const form = guestPicker.closest('[data-booking-form]');
+  const form = guestPicker.closest('form');
   const toggle = guestPicker.querySelector('[data-booking-guests-toggle]');
   const panel = guestPicker.querySelector('[data-booking-guests-panel]');
   const roomsList = guestPicker.querySelector('[data-booking-rooms]');
@@ -1028,6 +977,17 @@ document.querySelectorAll('[data-booking-guests]').forEach((guestPicker) => {
 
   roomsList.appendChild(createRoom());
   update();
+  guestPicker.karpovkaGuests = {
+    setRooms(values) {
+      const list = Array.isArray(values) && values.length ? values.slice(0, maxRooms) : [{ adults: 2, children: 0 }];
+      roomsList.replaceChildren(...list.map((room) => createRoom(Math.min(8, Math.max(1, Number(room.adults) || 1)), Math.min(6, Math.max(0, Number(room.children) || 0)))));
+      update();
+    },
+  };
+  form.addEventListener('reset', () => {
+    guestPicker.karpovkaGuests.setRooms([]);
+    setOpen(false);
+  });
 
   toggle.addEventListener('click', () => {
     setOpen(toggle.getAttribute('aria-expanded') !== 'true');
@@ -1076,63 +1036,92 @@ document.querySelectorAll('[data-booking-guests]').forEach((guestPicker) => {
   });
 });
 
-document.querySelectorAll('[data-booking-form]').forEach((form) => {
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const btn = form.querySelector('button[type="submit"]');
-    if (!btn) return;
-    btn.disabled = true;
-    btn.textContent = 'Проверяем даты…';
-    // Здесь позже — переход в модуль бронирования (TravelLine / Bnovo и т.п.)
-  });
+// При недоступном модуле отправки не уводим посетителя на URL с данными формы.
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (event.defaultPrevented || !form.matches('form[data-callback-form], form[data-booking-form], form[data-site-review], #site-callback-form, #site-booking-form')) return;
+  event.preventDefault();
+  let notice = form.querySelector('[data-submission-message]');
+  if (!notice) {
+    notice = document.createElement('p');
+    notice.dataset.submissionMessage = '';
+    notice.className = 'site-submission-message is-error';
+    notice.setAttribute('role', 'alert');
+    form.append(notice);
+  }
+  notice.textContent = 'Модуль отправки недоступен. Обновите страницу или позвоните: +7 (985) 020-02-03.';
 });
 
-// ─── Маска телефона ───────────────────────────────────────
-// Вешается на input[data-phone-mask]. Формат +7 (999) 999-99-99:
-// в значении храним только цифры, а вид собираем при каждом вводе.
+// ─── Маска телефона: +7 (000) 000 00 00 ────────────────────
 (() => {
-  const fields = document.querySelectorAll('[data-phone-mask]');
-  if (!fields.length) return;
-
-  const digitsOf = (value) => {
-    let d = value.replace(/\D/g, '');
-    if (d.startsWith('8')) d = '7' + d.slice(1); // 8·· → 7··
-    if (!d.startsWith('7')) d = '7' + d;
-    return d.slice(0, 11); // 7 + 10 цифр номера
+  const selector = 'input[type="tel"], input[data-phone-mask]';
+  const nationalDigits = (value) => {
+    let digits = value.replace(/\D/g, '');
+    if (/^\s*\+7/.test(value) || (digits.length > 10 && /^[78]/.test(digits))) digits = digits.slice(1);
+    return digits.slice(0, 10);
   };
-
   const format = (digits) => {
-    const n = digits.slice(1); // без кода страны
-    let out = '+7';
-    // Разделитель добавляем строго перед следующей цифрой, а не сразу
-    // после предыдущей группы: иначе на конце висит «)» или «-»,
-    // и Backspace приходится жать по три раза, чтобы стереть цифру
-    if (n.length > 0) out += ' (' + n.slice(0, 3);
-    if (n.length > 3) out += ') ' + n.slice(3, 6);
-    if (n.length > 6) out += '-' + n.slice(6, 8);
-    if (n.length > 8) out += '-' + n.slice(8, 10);
-    return out;
+    let value = '+7';
+    if (digits.length) value += ' (' + digits.slice(0, 3);
+    if (digits.length >= 3) value += ')';
+    if (digits.length > 3) value += ' ' + digits.slice(3, 6);
+    if (digits.length > 6) value += ' ' + digits.slice(6, 8);
+    if (digits.length > 8) value += ' ' + digits.slice(8, 10);
+    return value;
   };
-
-  fields.forEach((input) => {
-    const render = () => {
-      input.value = input.value.trim() ? format(digitsOf(input.value)) : '';
-      // курсор всегда в конец: посимвольное позиционирование внутри
-      // маски даёт больше проблем, чем пользы
-      const end = input.value.length;
-      input.setSelectionRange(end, end);
-    };
-
-    input.addEventListener('input', render);
-    input.addEventListener('focus', () => {
-      if (!input.value) input.value = '+7 (';
-    });
-    input.addEventListener('blur', () => {
-      if (input.value === '+7 (' || input.value === '+7') input.value = '';
-    });
+  const validate = (field) => {
+    const digits = field.value.replace(/\D/g, '');
+    field.setCustomValidity(digits.length > 1 && digits.length !== 11 ? 'Введите номер полностью: +7 (000) 000 00 00' : '');
+  };
+  const prepare = (field) => {
+    field.placeholder = '+7 (000) 000 00 00';
+    field.inputMode = 'tel';
+    if (!field.autocomplete) field.autocomplete = 'tel';
+  };
+  document.querySelectorAll(selector).forEach(prepare);
+  document.addEventListener('focusin', (event) => {
+    const field = event.target;
+    if (!field.matches(selector)) return;
+    prepare(field);
+    if (!field.value.trim()) field.value = '+7';
+  });
+  document.addEventListener('beforeinput', (event) => {
+    const field = event.target;
+    if (!field.matches(selector) || field.selectionStart !== field.selectionEnd) return;
+    const pos = field.selectionStart;
+    // При удалении разделителя удаляем соседнюю цифру, чтобы маска не мешала стиранию.
+    if (event.inputType === 'deleteContentBackward' && pos > 2 && /\D/.test(field.value[pos - 1])) {
+      event.preventDefault();
+      let previous = pos - 1;
+      while (previous > 1 && /\D/.test(field.value[previous])) previous--;
+      if (previous > 1) {
+        field.value = field.value.slice(0, previous) + field.value.slice(pos);
+        field.setSelectionRange(previous, previous);
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  });
+  document.addEventListener('input', (event) => {
+    const field = event.target;
+    if (!field.matches(selector)) return;
+    const pos = field.selectionStart;
+    const digitPosition = field.value.slice(0, pos).replace(/\D/g, '').length;
+    field.value = format(nationalDigits(field.value));
+    let caret = 2, count = 1;
+    while (caret < field.value.length && count < digitPosition) {
+      if (/\d/.test(field.value[caret])) count++;
+      caret++;
+    }
+    field.setSelectionRange(caret, caret);
+    validate(field);
+  }, true);
+  document.addEventListener('focusout', (event) => {
+    const field = event.target;
+    if (!field.matches(selector)) return;
+    if (field.value.replace(/\D/g, '').length <= 1) field.value = '';
+    validate(field);
   });
 })();
-
 // ─── Валидация форм ───────────────────────────────────────
 // Включается атрибутом data-validate. Сообщение об ошибке кладём в
 // [data-error-for="<id или name поля>"], поле помечаем классом.
@@ -1201,24 +1190,44 @@ document.querySelectorAll('[data-booking-form]').forEach((form) => {
 })();
 
 // ─── Форма обратного звонка ───────────────────────────────
-document.querySelectorAll('[data-callback-form]').forEach((form) => {
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const btn = form.querySelector('button[type="submit"]');
-    if (!btn) return;
-    btn.disabled = true;
-    btn.textContent = 'Заявка отправлена';
-    // Здесь позже — отправка на бэкенд/CRM
-  });
-});
+// Обращения и отзывы отправляет site-submissions.js после серверного сохранения.
 
-document.addEventListener('click', function (event) {
+// ─── Копирование ссылки и уведомление ─────────────────────
+document.addEventListener('click', async function (event) {
   const button = event.target.closest('[data-copy-link]');
-  if (!button || !navigator.clipboard) return;
-  navigator.clipboard.writeText(button.dataset.copyLink || window.location.href).then(function () {
-    button.classList.add('is-copied');
-    window.setTimeout(function () { button.classList.remove('is-copied'); }, 1200);
-  });
+  if (!button) return;
+  event.preventDefault();
+  const url = button.dataset.copyLink || window.location.href;
+  let copied = false;
+  if (navigator.clipboard?.writeText) {
+    try { await navigator.clipboard.writeText(url); copied = true; } catch (_) {}
+  }
+  if (!copied) {
+    const input = document.createElement('textarea');
+    input.value = url;
+    input.setAttribute('readonly', '');
+    input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px';
+    const focused = document.activeElement;
+    const selection = window.getSelection?.();
+    const ranges = [];
+    if (selection) for (let i = 0; i < selection.rangeCount; i++) ranges.push(selection.getRangeAt(i));
+    document.body.appendChild(input);
+    try { input.select(); copied = document.execCommand('copy'); } catch (_) {}
+    finally {
+      input.remove();
+      focused?.focus({preventScroll:true});
+      if (selection) { selection.removeAllRanges(); ranges.forEach(range => selection.addRange(range)); }
+    }
+  }
+  let notice = button.querySelector('[data-copy-notice]');
+  if (!notice) {
+    notice = document.createElement('span'); notice.className = 'c-sidebar-share__notice';
+    notice.setAttribute('data-copy-notice', ''); notice.setAttribute('role','status'); notice.setAttribute('aria-live','polite'); button.appendChild(notice);
+  }
+  notice.textContent = copied ? 'Ссылка скопирована' : 'Не удалось скопировать ссылку';
+  button.classList.add('is-copied');
+  window.clearTimeout(button.copyNoticeTimer);
+  button.copyNoticeTimer = window.setTimeout(function () { button.classList.remove('is-copied'); notice.textContent = ''; }, 2500);
 });
 
 // ─── Reveal при появлении в зоне видимости ────────────────
@@ -1244,6 +1253,73 @@ document.addEventListener('click', function (event) {
   );
 
   targets.forEach((el) => observer.observe(el));
+})();
+
+// Одноразовый возврат к карте: только карта → объект → Назад в этой вкладке.
+(() => {
+  const storageKey = 'karpovka-map-return';
+  const entryKey = 'karpovkaMapEntry';
+  const pageKey = value => {
+    const url = new URL(value, window.location.href);
+    return url.origin + url.pathname.replace(/\/+$/, '') + url.search;
+  };
+  const read = () => {
+    try { return JSON.parse(window.sessionStorage.getItem(storageKey)); }
+    catch (_) { return null; }
+  };
+  const clear = () => {
+    try { window.sessionStorage.removeItem(storageKey); } catch (_) {}
+  };
+  const write = record => {
+    try { window.sessionStorage.setItem(storageKey, JSON.stringify(record)); } catch (_) {}
+  };
+  const isTraversal = event => event.persisted ||
+    window.performance?.getEntriesByType('navigation')[0]?.type === 'back_forward' ||
+    window.performance?.navigation?.type === 2;
+
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    let target;
+    try { target = new URL(link.href, window.location.href); } catch (_) { return; }
+    if (!/^https?:$/.test(target.protocol) || pageKey(target.href) === pageKey(window.location.href)) return;
+    if (!link.matches('[data-map-modal-link]') || target.origin !== window.location.origin) {
+      clear();
+      return;
+    }
+    // Убираем fixed у body до ухода: в истории остаётся реальная позиция страницы.
+    document.dispatchEvent(new CustomEvent('karpovka:map-leave'));
+    const token = Date.now().toString(36) + Math.random().toString(36).slice(2);
+    try {
+      const state = window.history.state;
+      window.history.replaceState({ ...(state && typeof state === 'object' ? state : {}), [entryKey]: token }, '', window.location.href);
+      write({ source: pageKey(window.location.href), target: pageKey(target.href), entry: token, phase: 'outbound' });
+    } catch (_) { clear(); }
+  }, true);
+
+  window.addEventListener('pageshow', event => {
+    const record = read();
+    if (!record || typeof record.entry !== 'string') return;
+    const current = pageKey(window.location.href);
+    if (current === record.target) {
+      if (record.phase === 'outbound') write({ ...record, phase: 'destination' });
+      else if (record.phase !== 'destination' || isTraversal(event)) clear();
+      return;
+    }
+    clear();
+    if (current !== record.source || record.phase !== 'destination' ||
+        window.history.state?.[entryKey] !== record.entry || !isTraversal(event)) return;
+    const section = document.getElementById('map');
+    if (!section) return;
+    document.dispatchEvent(new CustomEvent('karpovka:map-return'));
+    // Два кадра: после собственного восстановления позиции браузером, включая BFCache.
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      const nav = document.getElementById('nav');
+      const offset = nav ? nav.getBoundingClientRect().height : 0;
+      window.scrollTo({ top: Math.max(0, window.scrollY + section.getBoundingClientRect().top - offset), behavior: 'instant' });
+    }));
+  });
 })();
 
 // ─── Интерактивная карта территории ───────────────────────
@@ -1300,7 +1376,7 @@ document.addEventListener('click', function (event) {
     vpH = view.clientHeight;
     canvas.style.width = imgW + 'px';
     canvas.style.height = imgH + 'px';
-    minScale = Math.max(vpW / imgW, vpH / imgH); // «cover» — карта всегда закрывает вьюпорт
+    minScale = Math.max(vpW / imgW, vpH / imgH); // Заполняем окно карты без пустых полос по краям.
     maxScale = minScale * 4;
     scale = minScale;
     tx = (vpW - imgW * scale) / 2;
@@ -1399,26 +1475,40 @@ document.addEventListener('click', function (event) {
   // ─ Попап метки ─
   const modal = document.querySelector('[data-map-modal]');
   let mMapCloseTimer = null;
+  let mapReturnFocus = null;
   const openMarker = (marker) => {
     if (!modal) return;
     const mImg = modal.querySelector('[data-map-modal-img]');
     const mTitle = modal.querySelector('[data-map-modal-title]');
     const mDesc = modal.querySelector('[data-map-modal-desc]');
     const mPrice = modal.querySelector('[data-map-modal-price]');
+    const mLink = modal.querySelector('[data-map-modal-link]');
+    const mMedia = modal.querySelector('[data-map-modal-media]');
+    const wasHidden = modal.hidden;
+    mapReturnFocus = marker;
     if (mMapCloseTimer) {
       clearTimeout(mMapCloseTimer);
       mMapCloseTimer = null;
     }
     modal.classList.remove('is-closing');
     if (mImg) {
-      mImg.src = marker.dataset.img || '';
+      if (marker.dataset.img) mImg.src = marker.dataset.img;
+      else mImg.removeAttribute('src');
       mImg.alt = marker.dataset.title || '';
     }
+    if (mMedia) mMedia.hidden = !marker.dataset.img;
     if (mTitle) mTitle.textContent = marker.dataset.title || '';
-    if (mDesc) mDesc.textContent = marker.dataset.desc || '';
-    if (mPrice) mPrice.textContent = marker.dataset.price || '';
+    if (mDesc) { mDesc.textContent = marker.dataset.desc || ''; mDesc.hidden = !marker.dataset.desc; }
+    if (mPrice) { mPrice.textContent = marker.dataset.price || ''; mPrice.hidden = !marker.dataset.price; }
+    if (mLink) {
+      mLink.hidden = !marker.dataset.url;
+      if (marker.dataset.url) mLink.setAttribute('href', marker.dataset.url);
+      else mLink.removeAttribute('href');
+    }
     modal.hidden = false;
-    window.__lockScroll();
+    modal.scrollTop = 0;
+    if (wasHidden) window.__lockScroll();
+    modal.querySelector('button[data-map-modal-close]')?.focus({ preventScroll: true });
   };
 
   const closeMarker = () => {
@@ -1428,8 +1518,23 @@ document.addEventListener('click', function (event) {
       modal.hidden = true;
       modal.classList.remove('is-closing');
       window.__unlockScroll();
+      mapReturnFocus?.focus({ preventScroll: true });
     }, 260);
   };
+
+  const resetMapModal = () => {
+    if (mMapCloseTimer) { clearTimeout(mMapCloseTimer); mMapCloseTimer = null; }
+    if (modal && !modal.hidden) {
+      modal.hidden = true;
+      modal.classList.remove('is-closing');
+      window.__unlockScroll();
+    }
+  };
+  document.addEventListener('karpovka:map-leave', resetMapModal);
+  document.addEventListener('karpovka:map-return', () => {
+    resetMapModal();
+    setActive(true);
+  });
 
   markers.forEach((m) => {
     m.addEventListener('click', (e) => {
@@ -1439,9 +1544,18 @@ document.addEventListener('click', function (event) {
   });
 
   if (modal) {
+    modal.querySelector('[data-map-modal-img]')?.addEventListener('error', () => {
+      const media = modal.querySelector('[data-map-modal-media]');
+      if (media) media.hidden = true;
+    });
     modal.querySelectorAll('[data-map-modal-close]').forEach((b) => b.addEventListener('click', closeMarker));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && !modal.hidden) closeMarker();
+      if (e.key !== 'Tab' || modal.hidden) return;
+      const focusable = [...modal.querySelectorAll('button, a[href]')].filter(el => !el.hidden);
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     });
   }
 
@@ -1532,7 +1646,7 @@ function closeAllOpenModals() {
 
   /* — Клик по кнопкам с классом — */
   document.addEventListener('click', function(e) {
-    var trigger = e.target.closest('.js-open-modal-callback');
+    var trigger = e.target.closest('.js-open-modal-callback, [data-open-site-modal="callback"]');
     if (trigger) {
       e.preventDefault();
       open();
@@ -1556,25 +1670,7 @@ function closeAllOpenModals() {
     if (e.key === 'Escape' && !modal.hasAttribute('hidden')) close();
   });
 
-  /* — Отправка формы — */
-  document.getElementById('site-callback-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    var name  = document.getElementById('cb-name').value.trim();
-    var phone = document.getElementById('cb-phone').value.trim();
-
-    if (!name || !phone) {
-      if (!name)  document.getElementById('cb-name').style.borderColor = '#d44';
-      if (!phone) document.getElementById('cb-phone').style.borderColor = '#d44';
-      return;
-    }
-
-    /* Здесь можно добавить отправку на сервер */
-
-    /* Показать успех */
-    document.getElementById('callback-form-wrap').style.display = 'none';
-    document.getElementById('callback-success').classList.add('is-active');
-  });
+  // Отправка и подтверждение сохранения — в site-submissions.js.
 })();
 
 
@@ -1624,7 +1720,7 @@ function closeAllOpenModals() {
 
   /* — Клик по кнопкам с классом — */
   document.addEventListener('click', function(e) {
-    var trigger = e.target.closest('.js-open-modal-booking');
+    var trigger = e.target.closest('.js-open-modal-booking, [data-open-site-modal="booking"]');
     if (trigger) {
       e.preventDefault();
       open();
@@ -1649,31 +1745,7 @@ function closeAllOpenModals() {
     if (e.key === 'Escape' && modal && !modal.hasAttribute('hidden')) close();
   });
 
-  /* — Отправка формы — */
-  document.addEventListener('submit', function(e) {
-    if (!e.target.matches('#site-booking-form')) return;
-    e.preventDefault();
-
-    var nameField = document.getElementById('bk-name');
-    var phoneField = document.getElementById('bk-phone');
-    var name  = nameField ? nameField.value.trim() : '';
-    var phone = phoneField ? phoneField.value.trim() : '';
-
-    if (!name || !phone) {
-      if (!name && nameField) nameField.style.borderColor = '#d44';
-      if (!phone && phoneField) phoneField.style.borderColor = '#d44';
-      return;
-    }
-
-    /* Здесь можно добавить отправку на сервер */
-    /* Например: fetch('/api/booking', { method: 'POST', body: new FormData(this) }) */
-
-    /* Показать успех */
-    var formWrap = document.getElementById('booking-form-wrap');
-    var success = document.getElementById('booking-success');
-    if (formWrap) formWrap.style.display = 'none';
-    if (success) success.classList.add('is-active');
-  });
+  // Отправка и подтверждение сохранения — в site-submissions.js.
 })();
 
 
@@ -1753,13 +1825,15 @@ function closeAllOpenModals() {
       (() => {
         const grid = document.querySelector("[data-acc-grid]");
         const groups = Array.from(document.querySelectorAll("[data-acc-filter]"));
-        if (!grid || !groups.length) return;
+        if (!grid) return;
 
         const cards = Array.from(grid.querySelectorAll(".acc-card"));
         const empty = document.querySelector("[data-acc-empty]");
 
         // Активный выбор в каждой группе: null — фильтр не задан
         const state = groups.map(() => null);
+        const categoryHashes = { '#eco-houses': 'eco', '#hotel-rooms': 'hotel', '#guest-houses': 'guest' };
+        let linkedCategory = null;
 
         const apply = () => {
           let shown = 0;
@@ -1768,7 +1842,7 @@ function closeAllOpenModals() {
             const type = card.dataset.type;
             const audience = (card.dataset.audience || "").split(" ");
 
-            const ok = state.every((value) => value === null || value === "all" || value === type || audience.includes(value));
+            const ok = (!linkedCategory || linkedCategory === type) && state.every((value) => value === null || value === "all" || value === type || audience.includes(value));
 
             card.hidden = !ok;
             if (ok) shown++;
@@ -1782,6 +1856,8 @@ function closeAllOpenModals() {
 
           chips.forEach((chip) => {
             chip.addEventListener("click", () => {
+              linkedCategory = null;
+              if (categoryHashes[location.hash]) history.replaceState(null, '', location.pathname + location.search + '#objects');
               // Повторный клик по активному чипу снимает фильтр группы
               const off = state[index] === chip.dataset.filter;
               state[index] = off ? null : chip.dataset.filter;
@@ -1797,6 +1873,24 @@ function closeAllOpenModals() {
           });
         });
 
+        const openLinkedCategory = () => {
+          const category = categoryHashes[location.hash];
+          if (!category) return;
+          linkedCategory = category;
+          groups.forEach((group, index) => {
+            const chips = [...group.querySelectorAll('[data-filter]')];
+            const chosen = chips.find(chip => chip.dataset.filter === category);
+            state[index] = chosen ? category : null;
+            chips.forEach(chip => {
+              const active = chosen ? chip === chosen : chip.dataset.filter === 'all';
+              chip.classList.toggle('is-active', active);
+              chip.setAttribute('aria-pressed', String(active));
+            });
+          });
+          apply();
+        };
+        addEventListener('hashchange', openLinkedCategory);
+        openLinkedCategory();
         apply();
       })();
 

@@ -39,6 +39,15 @@ function kp_faq_item_is_hidden($active, $group_slug, $is_main) {
 ?>
 
 <section class="faq f-faq" id="questions">
+  <?php if (!empty($data['eyebrow']) || !empty($data['title']) || !empty($data['gold_text']) || !empty($data['subtitle'])) : ?>
+  <header class="container section-head f-faq__head">
+    <?php if (!empty($data['eyebrow'])) : ?><p class="eyebrow"><?php echo esc_html($data['eyebrow']); ?></p><?php endif; ?>
+    <?php if (!empty($data['title']) || !empty($data['gold_text'])) : ?>
+    <h2 class="section-title"><?php echo esc_html($data['title'] ?? ''); ?><?php if (!empty($data['title']) && !empty($data['gold_text'])) echo ' '; ?><?php if (!empty($data['gold_text'])) : ?><em><?php echo esc_html($data['gold_text']); ?></em><?php endif; ?></h2>
+    <?php endif; ?>
+    <?php if (!empty($data['subtitle'])) : ?><p class="section-sub"><?php echo nl2br(esc_html($data['subtitle'])); ?></p><?php endif; ?>
+  </header>
+  <?php endif; ?>
   <div class="f-cats" id="categories">
     <div class="container f-cats__inner" data-faq-cats="" role="group" aria-label="Категории вопросов">
       <button class="f-cat<?php echo ($active === 'all') ? ' is-active' : ''; ?>" type="button" data-cat="all" aria-pressed="<?php echo ($active === 'all') ? 'true' : 'false'; ?>">Все вопросы<span class="f-cat__count"><?php echo (int)$total_items; ?></span></button>

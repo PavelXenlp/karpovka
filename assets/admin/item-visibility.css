@@ -1,0 +1,8 @@
+.kp-item-visibility { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; padding: 8px 10px; background: #f0f6f2; border-left: 3px solid #227345; }
+.kp-item-visibility > span { font-size: 12px; color: #356444; }
+.kp-item-is-hidden { border-style: dashed !important; }
+.kp-item-is-hidden > .kp-item-visibility { background: #f0f0f1; border-left-color: #757575; }
+.kp-item-is-hidden > .kp-item-visibility > span { color: #646970; }
+.kp-item-is-hidden :is(input,textarea,select,.wp-editor-wrap,.kp-media-control) { opacity: .5; }
+.kp-item-is-hidden :is(.wp-editor-wrap,.kp-media-control) { pointer-events: none; }
+.kp-item-is-hidden > .kp-item-visibility { opacity: 1; }

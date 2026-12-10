@@ -22,6 +22,7 @@ if ( empty( $slides ) ) return;
                 $img_alt  = $slide['img_alt'] ?? '';
                 $st_title = $slide['title'] ?? '';
                 $link     = $slide['link'] ?? '#';
+                if (is_front_page() || get_page_template_slug(get_the_ID()) === 'index.php') $link = karpovka_story_url($st_title, $link);
                 $more     = $slide['more_text'] ?? 'Подробнее';
             ?>
             <article class="story-slide swiper-slide">

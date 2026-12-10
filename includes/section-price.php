@@ -6,20 +6,22 @@
  $sec_id    = get_post_meta(get_the_ID(), 'spa_price_id', true);
  $rows      = get_post_meta(get_the_ID(), 'spa_price_rows', true);
  $cards     = get_post_meta(get_the_ID(), 'spa_price_cards', true);
+ $notes     = get_post_meta(get_the_ID(), 'spa_price_notes', true);
 
- $eyebrow   = !empty($eyebrow)  ? $eyebrow  : 'Стоимость';
- $title     = !empty($title)    ? $title    : 'Прайс на баню';
- $gold      = !empty($gold)     ? $gold     : 'баню';
- $subtitle  = !empty($subtitle) ? $subtitle : 'Бронирование минимум за 2 часа, VIP-бронирование — за сутки';
+ $eyebrow = karpovka_meta_default(get_the_ID(), 'spa_price_eyebrow', $eyebrow, 'Стоимость');
+ $title = karpovka_meta_default(get_the_ID(), 'spa_price_title', $title, 'Прайс на баню');
+ $gold = karpovka_meta_default(get_the_ID(), 'spa_price_gold', $gold, 'баню');
+ $subtitle = karpovka_meta_default(get_the_ID(), 'spa_price_subtitle', $subtitle, 'Бронирование минимум за 2 часа, VIP-бронирование — за сутки');
  $sec_id    = !empty($sec_id)   ? $sec_id   : 'price';
  $rows      = !empty($rows) && is_array($rows) ? $rows : array();
  $cards     = !empty($cards) && is_array($cards) ? $cards : array();
+
 ?>
 
 <section class="c-spa-price" id="<?php echo esc_attr($sec_id); ?>">
   <div class="container">
     <div class="section-head section-head--center reveal">
-      <p class="eyebrow"><?php echo esc_html($eyebrow); ?></p>
+      <?php if ($eyebrow !== '') : ?><p class="eyebrow"><?php echo esc_html($eyebrow); ?></p><?php endif; ?>
       <h2 class="section-title">
         <?php echo esc_html($title); ?>
         <?php if ($gold) : ?>
@@ -89,4 +91,5 @@
     <?php endforeach; ?>
   </div>
   <?php endif; ?>
+  <?php if ($notes !== '') : ?><div class="c-spa-price__wrap c-spa-price__notes"><?php echo wpautop(esc_html($notes)); ?></div><?php endif; ?>
 </section>

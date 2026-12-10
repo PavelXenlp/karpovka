@@ -291,6 +291,16 @@ function karpovka_dining_page_migration_data() {
     ];
 }
 
+/** Editable defaults for the new cafe form; never overwrite saved page fields. */
+function karpovka_dining_feedback_settings( $post_id ) {
+    $saved = get_post_meta( $post_id, 'feedback_form', true );
+    if ( is_array( $saved ) && $saved ) return $saved;
+
+    $defaults = karpovka_events_page_migration_data()['feedback_form'];
+    $defaults['desc'] = 'Оставьте заявку — поможем подобрать меню, рассадку и формат мероприятия в кафе или банкетном зале.';
+    return $defaults;
+}
+
 function karpovka_migrate_dining_page_data( $post_id ) {
     if ( get_post_meta( $post_id, '_karpovka_dining_page_migrated_20260901', true ) ) return false;
 

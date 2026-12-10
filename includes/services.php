@@ -16,6 +16,7 @@ $services_data = karpovka_home_services_data( get_the_ID() );
                 $image           = (string) ( $card['image'] ?? '' );
                 $secondary_image = (string) ( $card['secondary_image'] ?? '' );
                 $url             = (string) ( $card['url'] ?? '' );
+                $url = karpovka_story_url($title, $url);
                 ?>
                 <article class="swiper-slide ocard"<?php echo ! empty( $card['anchor'] ) ? ' id="' . esc_attr( $card['anchor'] ) . '"' : ''; ?><?php echo $secondary_image ? ' data-ocard-slider' : ''; ?>>
                     <div class="ocard__media">

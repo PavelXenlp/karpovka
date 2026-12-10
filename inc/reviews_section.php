@@ -11,6 +11,7 @@ add_action('add_meta_boxes', function() {
 });
 
 function spa_reviews_render_box($post) {
+  if (!karpovka_reviews_is_home($post->ID)) { karpovka_page_reviews_box($post); return; }
 
   wp_nonce_field('spa_reviews_nonce', 'spa_reviews_nonce_field');
 

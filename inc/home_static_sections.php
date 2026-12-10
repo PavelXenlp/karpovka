@@ -25,15 +25,46 @@ function karpovka_home_services_defaults() {
 function karpovka_home_map_defaults() {
     $theme  = trailingslashit( get_template_directory_uri() );
     $assets = $theme . 'assets/img/imgs/';
+    // Координаты относительно всей иллюстрации территории, а не окна браузера.
+    $objects = array(
+        array('eco-marine', 'Эко-дом «Морской»', .213, .338, 'Отдельный эко-дом для отдыха в Карповке.', '1.jpg_1.jpeg', 'prozhivanie/'),
+        array('eco-fusion', 'Эко-дом «Фьюжн»', .276, .305, 'Выберите даты и узнайте условия проживания в эко-доме.', '1.jpg_2.jpeg', 'prozhivanie/'),
+        array('eco-rustic', 'Эко-дом «Рустик»', .343, .270, 'Отдых в отдельном эко-доме на территории парк-отеля.', '1.jpg_3.jpeg', 'prozhivanie/'),
+        array('eco-scandinavian', 'Эко-дом «Скандинавский»', .407, .233, 'Уточните свободные даты и условия размещения в эко-доме.', '1.jpg_1.jpeg', 'prozhivanie/'),
+        array('bath', 'Банный комплекс', .468, .214, 'Баня на территории парк-отеля. Условия посещения и бронирования — на странице банного комплекса.', 'banya.png', 'bannyy-kompleks/'),
+        array('vip-house', 'VIP-дом', .688, .359, 'Дом для отдыха большой компанией. Посмотрите варианты размещения и уточните свободные даты.', '1.jpg.jpeg', 'prozhivanie/'),
+        array('loft', 'Дом «Лофт»', .605, .405, 'Отдельный дом для отдыха в Карповке. Узнайте подробности и условия бронирования.', '1.jpg_2.jpeg', 'prozhivanie/'),
+        array('guest-house-2', 'Гостевой дом 2', .566, .432, 'Гостевой дом на территории парк-отеля. Уточните вместимость и условия размещения перед бронированием.', '1.jpg.jpeg', 'prozhivanie/'),
+        array('guest-house-1', 'Гостевой дом 1', .505, .451, 'Гостевой дом для отдыха с близкими. Выберите подходящие даты проживания.', '1.jpg.jpeg', 'prozhivanie/'),
+        array('outdoor-pool', 'Открытый подогреваемый бассейн', .352, .597, 'Открытый подогреваемый бассейн. Режим работы и стоимость посещения уточняйте перед поездкой.', 'pool_outdoor.JPG', 'spa/'),
+        array('barbecue-supplies', 'Выдача мангальных принадлежностей', .363, .484, 'Точка выдачи мангальных принадлежностей. Наличие и условия выдачи уточняйте у администратора.', '', 'besedka/'),
+        array('playground', 'Детская площадка', .681, .560, 'Место для детских игр на территории парк-отеля.', '', 'aktivnyy-otdyh/'),
+        array('football', 'Футбольное поле', .715, .475, 'Площадка для игры в футбол на свежем воздухе.', '', 'aktivnyy-otdyh/'),
+        array('volleyball', 'Волейбольное поле', .650, .513, 'Площадка для игры в волейбол. Условия пользования уточняйте у администратора.', '', 'aktivnyy-otdyh/'),
+        array('cafe', 'Кафе с банкетным залом', .586, .605, 'Кафе и банкетный зал для отдыха и встреч на территории Карповки.', 'photo.png', 'cafe/'),
+        array('table-tennis', 'Теннисный стол', .615, .469, 'Настольный теннис на территории парк-отеля. Инвентарь и доступность уточняйте на месте.', '', 'aktivnyy-otdyh/'),
+        array('chess', 'Шахматный стол', .546, .522, 'Место для игры в шахматы на территории Карповки.', '', 'aktivnyy-otdyh/'),
+        array('large-gazebo', 'Большая беседка', .799, .587, 'Просторная беседка для встреч и праздников на свежем воздухе.', 'besedka_outdoor.jpg', 'besedka/#large-gazebo'),
+        array('water-rental', 'Лодки, сапборды, катамараны', .851, .563, 'Водный отдых на пруду. Доступность проката зависит от сезона и погоды.', '', 'aktivnyy-otdyh/'),
+        array('spa', 'СПА-центр', .306, .630, 'Программы отдыха и восстановления. Познакомьтесь с услугами СПА-центра и запишитесь на посещение.', 'spa_krasivoe-telo.jpg', 'spa/'),
+        array('salt-room', 'Соляная комната', .423, .562, 'Соляная комната на территории парк-отеля. Уточните время посещения и предварительную запись.', 'spa_salt-room.jpg', 'spa/'),
+        array('hotel', 'Гостиничный комплекс', .594, .731, 'Номера для проживания в Карповке. Выберите подходящий вариант и даты отдыха.', 'IMG_9846.JPG.jpeg', 'prozhivanie/'),
+        array('forest-gazebo', 'Лесная беседка', .733, .760, 'Беседка для встреч с друзьями и семейного отдыха.', 'besedka_warm.jpg', 'besedka/#forest-gazebo'),
+        array('parking', 'Охраняемая парковка', .446, .879, 'Парковка для гостей парк-отеля. Порядок въезда уточняйте у администратора.', '', 'kontakty/'),
+        array('equipment-rental', 'Прокат техники', .347, .847, 'Пункт проката. Доступную технику и условия аренды уточняйте перед посещением.', '', 'aktivnyy-otdyh/'),
+    );
+    $markers = array();
+    foreach ( $objects as $object ) {
+        list($id, $title, $x, $y, $description, $photo, $path) = $object;
+        $markers[] = array('id'=>$id, 'title'=>$title, 'x'=>(string)$x, 'y'=>(string)$y,
+            'description'=>$description, 'image'=>$photo ? $assets.$photo : '', 'price'=>'', 'url'=>home_url('/'.$path));
+    }
     return array(
+        'layout_version' => 2,
         'title'    => 'Интерактивная карта',
         'title_em' => 'Карповки',
         'image'    => $theme . 'assets/img/map_no_wm.png',
-        'markers'  => array(
-            array( 'title' => 'Эко-дома', 'image' => $assets . '1.jpg_1.jpeg', 'description' => 'Отдельный дом, терраса, кухня, мангальная зона. Для пар, семей и спокойных выходных на природе.', 'price' => 'от 10 500 ₽ / ночь', 'x' => '0.4', 'y' => '0.20' ),
-            array( 'title' => 'Гостиничный комплекс', 'image' => $assets . 'IMG_9846.jpg.jpeg', 'description' => 'Номера для короткого отдыха, СПА-визита или события. Мангальная зона, Wi-Fi, удобный доступ к услугам комплекса.', 'price' => 'от 6 000 ₽ / ночь', 'x' => '0.32', 'y' => '0.60' ),
-            array( 'title' => 'Гостевые дома', 'image' => $assets . '1.jpg.jpeg', 'description' => '4 спальни, большая гостиная, кухня, вид на лес.', 'price' => 'от 14 500 ₽ / ночь', 'x' => '0.5', 'y' => '0.4' ),
-        ),
+        'markers'  => $markers,
     );
 }
 
@@ -56,6 +87,29 @@ function karpovka_home_map_data( $post_id ) {
     $saved    = get_post_meta( $post_id, 'karpovka_home_map', true );
     $data     = is_array( $saved ) ? wp_parse_args( $saved, $defaults ) : $defaults;
 
+    if ( is_array($saved) && (int)($saved['layout_version'] ?? 0) < 2 ) {
+        // Обновление старой схемы: сохраняем фон и заполненные карточки.
+        // После первого сохранения удаления/перемещения администратора не отменяются.
+        $old = array_filter(is_array($saved['markers'] ?? null) ? $saved['markers'] : array(), 'is_array');
+        $used = array();
+        $data['markers'] = $defaults['markers'];
+        foreach ( $data['markers'] as &$marker ) {
+            foreach ( $old as $key => $previous ) {
+                if ( ($previous['id'] ?? '') !== $marker['id'] && ($previous['title'] ?? '') !== $marker['title'] ) continue;
+                foreach ( array('title','image','description','price','url') as $field ) {
+                    if ( array_key_exists($field, $previous) ) $marker[$field] = $previous[$field];
+                }
+                $used[$key] = true;
+                break;
+            }
+        }
+        unset($marker);
+        $removed = array('Эко-дома','Гостевые дома','КПП','Хамам','Хаммам','Пирс 1','Пирс 2','Беседки','Массажные кабинеты','Душевой туалет','Уличный туалет','СПА Ольги Кадымовой','Спа Ольги Кадымовой','Мини-мойка','Мини мойка','Бассейн 6*18м','Бассейн 10*4м','Бассейн 6×18 м','Бассейн 10×4 м','Бассейн 32 м');
+        foreach ( $old as $key => $marker ) {
+            if ( !isset($used[$key]) && !in_array($marker['title'] ?? '', $removed, true) ) $data['markers'][] = $marker;
+        }
+        $data['layout_version'] = 2;
+    }
     if ( ! isset( $data['markers'] ) || ! is_array( $data['markers'] ) ) {
         $data['markers'] = $defaults['markers'];
     } else {
@@ -122,6 +176,8 @@ function karpovka_home_map_box( $post ) {
             <p><label><strong>Выделенная часть</strong></label><input class="widefat" type="text" name="karpovka_home_map[title_em]" value="<?php echo esc_attr( $data['title_em'] ); ?>"></p>
             <p class="kp-field-grid__wide"><label><strong>Изображение карты</strong></label><input class="widefat" type="text" name="karpovka_home_map[image]" value="<?php echo esc_attr( $data['image'] ); ?>" data-kp-media></p>
         </div>
+        <p class="description">Цена необязательна: оставьте её пустой, чтобы скрыть в карточке. Фото, описание и ссылка «Подробнее» задаются отдельно для каждого объекта. Положение точки меняется нажатием на мини-карту.</p>
+        <input type="hidden" name="karpovka_home_map[layout_version]" value="2">
         <div data-kp-repeater data-kp-repeater-name="karpovka_home_map[markers]" data-kp-next="<?php echo esc_attr( count( $data['markers'] ) ); ?>">
             <div class="kp-repeater__head"><strong>Объекты на карте</strong><button type="button" class="button" data-kp-repeater-add>Добавить объект</button></div>
             <div data-kp-repeater-list>
@@ -133,8 +189,8 @@ function karpovka_home_map_box( $post ) {
         </div>
     </div>
     <style>
-        .kp-map-picker{position:relative;overflow:hidden;width:100%;max-width:760px;aspect-ratio:16/9;border:1px solid #dcdcde;border-radius:8px;background:#f0f0f1;cursor:crosshair}
-        .kp-map-picker img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+        .kp-map-picker{position:relative;overflow:hidden;width:100%;max-width:760px;border:1px solid #dcdcde;background:#f0f0f1;cursor:crosshair;touch-action:none}
+        .kp-map-picker img{display:block;width:100%;height:auto;user-select:none;pointer-events:none}
         .kp-map-picker__pin{position:absolute;left:50%;top:50%;width:24px;height:24px;border:3px solid #fff;border-radius:50%;background:#1f7a4d;box-shadow:0 3px 12px rgba(0,0,0,.35);transform:translate(-50%,-50%);cursor:grab}
         .kp-map-picker__pin:after{content:"";position:absolute;left:50%;top:100%;border:6px solid transparent;border-top-color:#1f7a4d;transform:translateX(-50%)}
         .kp-map-picker__hint{margin:6px 0 0;color:#646970;font-size:12px}
@@ -144,15 +200,16 @@ function karpovka_home_map_box( $post ) {
     (function(){
         function clamp(value) { return Math.max(0, Math.min(1, value)); }
         function updatePicker(picker, x, y) {
-            x = clamp(Number(x) || 0.5);
-            y = clamp(Number(y) || 0.5);
+            x = Number(x); y = Number(y);
+            x = clamp(Number.isFinite(x) ? x : 0.5);
+            y = clamp(Number.isFinite(y) ? y : 0.5);
             var item = picker.closest('[data-kp-repeater-item]');
             var inputX = item && item.querySelector('[data-kp-map-x]');
             var inputY = item && item.querySelector('[data-kp-map-y]');
             var pin = picker.querySelector('[data-kp-map-pin]');
             var coords = item && item.querySelector('[data-kp-map-coords]');
-            if (inputX) inputX.value = x.toFixed(2);
-            if (inputY) inputY.value = y.toFixed(2);
+            if (inputX) inputX.value = x.toFixed(4);
+            if (inputY) inputY.value = y.toFixed(4);
             if (pin) {
                 pin.style.left = (x * 100) + '%';
                 pin.style.top = (y * 100) + '%';
@@ -186,6 +243,22 @@ function karpovka_home_map_box( $post ) {
         document.addEventListener('pointerup', function() {
             document.querySelectorAll('[data-kp-map-picker][data-kp-dragging="1"]').forEach(function(picker) {
                 delete picker.dataset.kpDragging;
+            });
+        });
+        document.addEventListener('pointercancel', function() {
+            document.querySelectorAll('[data-kp-map-picker]').forEach(function(picker) { delete picker.dataset.kpDragging; });
+        });
+        document.addEventListener('change', function(event) {
+            if (event.target.name !== 'karpovka_home_map[image]') return;
+            document.querySelectorAll('[data-kp-map-picker]').forEach(function(picker) {
+                var image = picker.querySelector('img');
+                if (!image) {
+                    image = document.createElement('img');
+                    image.alt = 'Карта территории';
+                    picker.prepend(image);
+                }
+                if (event.target.value) image.src = event.target.value;
+                else image.removeAttribute('src');
             });
         });
         document.addEventListener('input', function(event) {
@@ -222,8 +295,10 @@ function karpovka_home_map_marker_fields( $marker, $index, $map_image = '' ) {
             </span>
         </header>
         <div class="kp-field-grid">
+            <input type="hidden" name="<?php echo esc_attr( $base ); ?>[id]" value="<?php echo esc_attr( $marker['id'] ?? '' ); ?>">
             <p><label><strong>Название объекта</strong></label><input class="widefat" type="text" name="<?php echo esc_attr( $base ); ?>[title]" value="<?php echo esc_attr( $marker['title'] ?? '' ); ?>" data-kp-summary-source data-kp-required="Название объекта на карте"></p>
-            <p><label><strong>Цена или подпись</strong></label><input class="widefat" type="text" name="<?php echo esc_attr( $base ); ?>[price]" value="<?php echo esc_attr( $marker['price'] ?? '' ); ?>"></p>
+            <p><label><strong>Цена (необязательно)</strong></label><input class="widefat" type="text" name="<?php echo esc_attr( $base ); ?>[price]" value="<?php echo esc_attr( $marker['price'] ?? '' ); ?>" placeholder="Например: от 10 000 ₽ / ночь"></p>
+            <p class="kp-field-grid__wide"><label><strong>Ссылка «Подробнее»</strong></label><input class="widefat" type="text" name="<?php echo esc_attr( $base ); ?>[url]" value="<?php echo esc_attr( $marker['url'] ?? '' ); ?>" placeholder="Ссылка на страницу объекта"></p>
             <p class="kp-field-grid__wide"><label><strong>Описание</strong></label><textarea class="widefat" rows="3" name="<?php echo esc_attr( $base ); ?>[description]"><?php echo esc_textarea( $marker['description'] ?? '' ); ?></textarea></p>
             <p class="kp-field-grid__wide"><label><strong>Фотография объекта</strong></label><input class="widefat" type="text" name="<?php echo esc_attr( $base ); ?>[image]" value="<?php echo esc_attr( $marker['image'] ?? '' ); ?>" data-kp-media></p>
             <div class="kp-field-grid__wide">
@@ -265,13 +340,15 @@ add_action( 'save_post_page', function ( $post_id ) {
         $raw     = isset( $_POST['karpovka_home_map'] ) && is_array( $_POST['karpovka_home_map'] ) ? wp_unslash( $_POST['karpovka_home_map'] ) : array();
         $markers = array();
         foreach ( isset( $raw['markers'] ) && is_array( $raw['markers'] ) ? $raw['markers'] : array() as $marker ) {
+            if (!is_array($marker)) continue;
             $clean = array(
+                'id' => sanitize_key( $marker['id'] ?? '' ), 'url' => esc_url_raw( $marker['url'] ?? '' ),
                 'title' => sanitize_text_field( $marker['title'] ?? '' ), 'description' => sanitize_textarea_field( $marker['description'] ?? '' ),
                 'price' => sanitize_text_field( $marker['price'] ?? '' ), 'image' => esc_url_raw( $marker['image'] ?? '' ),
                 'x' => (string) max( 0, min( 1, (float) ( $marker['x'] ?? 0.5 ) ) ), 'y' => (string) max( 0, min( 1, (float) ( $marker['y'] ?? 0.5 ) ) ),
             );
             if ( $clean['title'] ) { $markers[] = $clean; }
         }
-        update_post_meta( $post_id, 'karpovka_home_map', array( 'title' => sanitize_text_field( $raw['title'] ?? '' ), 'title_em' => sanitize_text_field( $raw['title_em'] ?? '' ), 'image' => esc_url_raw( $raw['image'] ?? '' ), 'markers' => $markers ) );
+        update_post_meta( $post_id, 'karpovka_home_map', array( 'layout_version'=>2, 'title' => sanitize_text_field( $raw['title'] ?? '' ), 'title_em' => sanitize_text_field( $raw['title_em'] ?? '' ), 'image' => esc_url_raw( $raw['image'] ?? '' ), 'markers' => $markers ) );
     }
 }, 20 );

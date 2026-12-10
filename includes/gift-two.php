@@ -17,6 +17,8 @@
     'steps'   => array(),
     'logo'    => '',
     'qr'      => '',
+    'button_text' => 'Активировать бонусную карту',
+    'button_url' => karpovka_uds_activation_url(),
 );
 
  $data = get_post_meta(get_the_ID(), 'kp_gift_two', true);
@@ -61,6 +63,9 @@ if (!is_array($d['steps'] ?? array())) $d['steps'] = array();
         <div class="uds-qr-code">
           <img src="<?php echo esc_url($d['qr']); ?>" alt="QR-код для активации бонусной карты в приложении UDS">
         </div>
+      <?php endif; ?>
+      <?php if ($d['button_text'] && $d['button_url']) : ?>
+        <a class="btn btn--gold uds-activate" href="<?php echo esc_url($d['button_url']); ?>" target="_blank" rel="noopener"><?php echo esc_html($d['button_text']); ?></a>
       <?php endif; ?>
     </div>
 

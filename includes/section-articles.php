@@ -1,9 +1,9 @@
 <?php
 $post_id = get_the_ID();
 $layout  = get_post_meta($post_id, 'spa_articles_layout', true) ?: 'feature_rows';
-$eyebrow = get_post_meta($post_id, 'spa_articles_eyebrow', true) ?: 'Читателям';
-$title   = get_post_meta($post_id, 'spa_articles_title', true) ?: 'Полезные статьи';
-$gold    = get_post_meta($post_id, 'spa_articles_gold', true) ?: 'статьи';
+$eyebrow = karpovka_meta_default($post_id, 'spa_articles_eyebrow', get_post_meta($post_id, 'spa_articles_eyebrow', true), 'Читателям');
+$title   = karpovka_meta_default($post_id, 'spa_articles_title', get_post_meta($post_id, 'spa_articles_title', true), 'Полезные статьи');
+$gold    = karpovka_meta_default($post_id, 'spa_articles_gold', get_post_meta($post_id, 'spa_articles_gold', true), 'статьи');
 $sec_id  = get_post_meta($post_id, 'spa_articles_id', true) ?: 'articles';
 $ids     = get_post_meta($post_id, 'spa_articles_article_ids', true);
 if (! is_array($ids) && function_exists('karpovka_resolve_legacy_section_article_ids')) {
@@ -43,13 +43,14 @@ if (! $articles) return;
     </div>
     <div class="acc-articles__layout reveal">
         <article class="acc-feature">
+            <a class="article-card-cover" href="<?php echo esc_url($feature['link']); ?>" aria-label="<?php echo esc_attr('Читать статью: '.$feature['title']); ?>"></a>
             <?php if ($feature['img']) : ?><img class="acc-feature__bg" src="<?php echo esc_url($feature['img']); ?>" alt="" loading="lazy"><?php endif; ?>
             <div class="acc-feature__overlay"></div>
             <div class="acc-feature__content">
                 <?php if ($feature['tag']) : ?><p class="acc-feature__tag"><?php echo esc_html($feature['tag']); ?></p><?php endif; ?>
                 <h3 class="acc-feature__title"><?php echo esc_html($feature['title']); ?></h3>
                 <?php if ($feature['text']) : ?><p class="acc-feature__text"><?php echo esc_html($feature['text']); ?></p><?php endif; ?>
-                <a class="acc-feature__link" href="<?php echo esc_url($feature['link']); ?>">Читать статью <span aria-hidden="true">→</span></a>
+                <span class="acc-feature__link">Читать статью <span aria-hidden="true">→</span></span>
             </div>
         </article>
         <?php if ($articles) : ?>

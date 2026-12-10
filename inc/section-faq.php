@@ -42,6 +42,19 @@ function kp_faq_box_cb($post) {
         .kp-item-main-wrap label { font-weight: normal; font-size: 13px; margin: 0; }
     </style>
 
+    <div class="kp-grp">Заголовок секции</div>
+    <?php foreach (array('eyebrow'=>'Надзаголовок', 'title'=>'Заголовок — обычная часть', 'gold_text'=>'Заголовок — золотая часть', 'subtitle'=>'Подзаголовок') as $key=>$label) : ?>
+    <div class="kp-f">
+        <label for="kp-faq-heading-<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label>
+        <?php if ($key === 'subtitle') : ?>
+        <textarea id="kp-faq-heading-<?php echo esc_attr($key); ?>" name="kp_faq_heading[<?php echo esc_attr($key); ?>]" rows="3"><?php echo esc_textarea($data[$key] ?? ''); ?></textarea>
+        <?php else : ?>
+        <input id="kp-faq-heading-<?php echo esc_attr($key); ?>" type="text" name="kp_faq_heading[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($data[$key] ?? ''); ?>">
+        <?php endif; ?>
+    </div>
+    <?php endforeach; ?>
+    <p class="kp-hint">Золотая часть оформляется автоматически, HTML вводить не нужно. Пустые поля не выводятся на сайте.</p>
+
     <div class="kp-grp">Стартовая категория</div>
     <div class="kp-f">
         <label>Активная категория при загрузке страницы</label>
@@ -261,9 +274,18 @@ add_action('save_post', function ($post_id) {
         }
     }
 
-    update_post_meta($post_id, 'kp_faq_data', array(
+    $previous = get_post_meta($post_id, 'kp_faq_data', true);
+    $heading = array();
+    $has_heading = isset($_POST['kp_faq_heading']) && is_array($_POST['kp_faq_heading']);
+    foreach (array('eyebrow', 'title', 'gold_text', 'subtitle') as $key) {
+        $value = $has_heading
+            ? ($_POST['kp_faq_heading'][$key] ?? '') : (is_array($previous) ? ($previous[$key] ?? '') : '');
+        $value = is_string($value) ? ($has_heading ? wp_unslash($value) : $value) : '';
+        $heading[$key] = $key === 'subtitle' ? sanitize_textarea_field($value) : sanitize_text_field($value);
+    }
+    update_post_meta($post_id, 'kp_faq_data', array_merge($heading, array(
         'active' => $active,
         'cats'   => $cats,
         'groups' => $groups,
-    ));
+    )));
 });

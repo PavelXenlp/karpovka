@@ -29,7 +29,7 @@ if ( empty( $v ) ) return;
     <?php if ( $bg_img ) : ?>
         <img class="c-hero__photo" src="<?php echo $bg_img; ?>" alt="" loading="eager">
     <?php endif; ?>
-    <div class="c-hero__overlay"></div>
+    <div class="c-cta-review__overlay" aria-hidden="true"></div>
     <div class="container">
         <div class="c-cta-review__head reveal">
             <?php if ( $eyebrow ) : ?>
@@ -52,7 +52,7 @@ if ( empty( $v ) ) return;
             </div>
 
             <div class="c-cta-review__main">
-                <form class="r-form form-background reveal" data-callback-form data-validate novalidate>
+                <form data-form-key="site-review" class="r-form form-background reveal" data-site-review data-validate novalidate>
                     <?php if ( $form_legend ) : ?>
                         <p class="r-form__legend"><?php echo $form_legend; ?></p>
                     <?php endif; ?>
@@ -60,17 +60,16 @@ if ( empty( $v ) ) return;
                     <div class="r-form__row r-form__row--full">
                         <div class="r-form__field">
                             <span class="r-form__label">Оценка</span>
-                            <div class="r-rating" data-rating>
-                                <input class="r-rating__input" type="radio" id="rf-star5" name="rating" value="5" required />
-                                <label class="r-rating__star" for="rf-star5" title="Отлично" aria-label="5 из 5">★</label>
-                                <input class="r-rating__input" type="radio" id="rf-star4" name="rating" value="4" />
-                                <label class="r-rating__star" for="rf-star4" title="Хорошо" aria-label="4 из 5">★</label>
-                                <input class="r-rating__input" type="radio" id="rf-star3" name="rating" value="3" />
-                                <label class="r-rating__star" for="rf-star3" title="Нормально" aria-label="3 из 5">★</label>
-                                <input class="r-rating__input" type="radio" id="rf-star2" name="rating" value="2" />
-                                <label class="r-rating__star" for="rf-star2" title="Плохо" aria-label="2 из 5">★</label>
-                                <input class="r-rating__input" type="radio" id="rf-star1" name="rating" value="1" />
-                                <label class="r-rating__star" for="rf-star1" title="Ужасно" aria-label="1 из 5">★</label>
+                            <div class="site-review-rating" data-site-rating role="group" aria-label="Оценка от 1 до 5 звёзд">
+                                <div class="site-review-rating__stars">
+                                <?php for ($star=1; $star<=5; $star++) : ?>
+                                    <label class="site-review-rating__choice" title="<?php echo $star; ?> из 5">
+                                        <input type="radio" name="rating" value="<?php echo $star; ?>" required aria-label="<?php echo $star; ?> из 5">
+                                        <span aria-hidden="true">★</span>
+                                    </label>
+                                <?php endfor; ?>
+                                </div>
+                                <span class="site-review-rating__caption" data-rating-caption aria-live="polite">Выберите оценку от 1 до 5</span>
                             </div>
                             <span class="r-form__error" data-error-for="rating"></span>
                         </div>

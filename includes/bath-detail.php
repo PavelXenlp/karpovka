@@ -4,7 +4,8 @@
  * Каждая секция: карусель + текст + фичи
  * direction: normal = карусель слева, reversed = карусель справа
  */
- $v     = get_post_meta( get_the_ID(), 'bath_details', true ) ?: [];
+ $is_gazebo = is_page_template('gazebos.php');
+ $v = $is_gazebo ? karpovka_get_gazebo_details(get_the_ID()) : (get_post_meta(get_the_ID(), 'bath_details', true) ?: []);
  $items = $v['items'] ?? [];
 
 if ( empty( $items ) ) return;
@@ -20,6 +21,7 @@ foreach ( $items as $s ) :
     $text       = $s['text']       ?? '';
     $gallery    = $s['gallery']    ?? [];
     $features   = $s['features']   ?? '';
+    $is_gazebo = is_page_template( 'gazebos.php' );
 
     if ( empty( $title ) && empty( $eyebrow ) ) continue;
 
@@ -55,7 +57,7 @@ foreach ( $items as $s ) :
 
       <div class="c-spa-detail__media">
         <?php if ( ! empty( $gallery ) ) : ?>
-        <div class="c-bath-detail__gallery" data-bath-gallery="<?php echo esc_attr( $section_id ); ?>">
+        <div class="c-bath-detail__gallery" <?php echo $is_gazebo ? 'data-gazebo-gallery' : 'data-bath-gallery'; ?>="<?php echo esc_attr( $section_id ); ?>">
           <div class="c-bath-detail__gallery-track">
             <?php foreach ( $gallery as $g ) : ?>
             <div class="c-bath-detail__gallery-slide">
@@ -63,8 +65,10 @@ foreach ( $items as $s ) :
             </div>
             <?php endforeach; ?>
           </div>
-          <button class="c-bath-detail__gallery-prev" aria-label="Предыдущее фото"><svg class="icon"><use href="#icon-arrow-left"></use></svg></button>
-          <button class="c-bath-detail__gallery-next" aria-label="Следующее фото"><svg class="icon"><use href="#icon-arrow-right"></use></svg></button>
+          <?php if ( $is_gazebo || count( $gallery ) > 1 ) : ?>
+          <button type="button" class="c-bath-detail__gallery-prev" aria-label="Предыдущее фото"><svg class="icon"><use href="#icon-arrow-left"></use></svg></button>
+          <button type="button" class="c-bath-detail__gallery-next" aria-label="Следующее фото"><svg class="icon"><use href="#icon-arrow-right"></use></svg></button>
+          <?php endif; ?>
         </div>
         <?php endif; ?>
       </div>

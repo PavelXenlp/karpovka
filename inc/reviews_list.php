@@ -4,6 +4,7 @@ add_action( 'add_meta_boxes', function () {
 } );
 
 function reviews_list_section_box( $post ) {
+    if (!karpovka_reviews_is_home($post->ID)) { karpovka_page_reviews_box($post); return; }
     wp_nonce_field( 'reviews_list_nonce', 'reviews_list_nonce_field' );
     $v = get_post_meta( $post->ID, 'reviews_list', true );
 

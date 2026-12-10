@@ -19,7 +19,7 @@ function bath_details_mb_callback( $post ) {
 
     wp_nonce_field( 'bath_details_save', 'bath_details_nonce' );
 
-    $v     = get_post_meta( $post->ID, 'bath_details', true ) ?: [];
+    $v = 'gazebos.php' === get_page_template_slug($post->ID) ? karpovka_get_gazebo_details($post->ID) : (get_post_meta($post->ID, 'bath_details', true) ?: []);
     $items = $v['items'] ?? [];
 
     ?>
@@ -45,6 +45,9 @@ function bath_details_mb_callback( $post ) {
     <p style="color:#666;font-style:italic;margin-bottom:14px;">
         Добавляйте сколько угодно секций. Для каждой выберите, с какой стороны будет карусель.
     </p>
+    <?php if (get_page_template_slug($post->ID)==='gazebos.php') : ?>
+    <p class="description">В галерее нужной беседки нажмите «Выбрать несколько фото», отметьте изображения и нажмите «Добавить в галерею». После этого обновите страницу, чтобы сохранить изменения.</p>
+    <?php endif; ?>
 
     <div id="bd_items_wrap">
     <?php if ( ! empty( $items ) && is_array( $items ) ) :
@@ -106,6 +109,7 @@ function bath_details_mb_callback( $post ) {
             endif; ?>
             </div>
             <button type="button" class="button add-slide-btn" data-sec-idx="<?php echo $i; ?>">+ Слайд</button>
+            <button type="button" class="button add-gallery-images" data-sec-idx="<?php echo $i; ?>">Выбрать несколько фото</button>
 
             <span class="sub-label">Описание</span>
             <div class="field-group">
@@ -149,6 +153,16 @@ function bath_details_mb_callback( $post ) {
     <script>
     jQuery(function($){
 
+        function nextDetailIndex(wrap, key) {
+            var maximum = -1;
+            var pattern = new RegExp('\\[' + key + '\\]\\[(\\d+)\\]');
+            wrap.find('[name]').each(function(){
+                var match = this.name.match(pattern);
+                if (match) maximum = Math.max(maximum, Number(match[1]));
+            });
+            return maximum + 1;
+        }
+
         /* Add section */
         var sectionCount = $('#bd_items_wrap .bd-section').length;
 
@@ -176,6 +190,7 @@ function bath_details_mb_callback( $post ) {
                     '<span class="sub-label">Галерея (карусель)</span>' +
                     '<div class="bd-gallery-wrap" data-sec-idx="' + i + '"></div>' +
                     '<button type="button" class="button add-slide-btn" data-sec-idx="' + i + '">+ Слайд</button>' +
+                    '<button type="button" class="button add-gallery-images" data-sec-idx="' + i + '">Выбрать несколько фото</button>' +
                     '<span class="sub-label">Описание</span>' +
                     '<div class="field-group"><textarea name="bath_details[items][' + i + '][text]" rows="6" placeholder="Абзацы разделяйте пустой строкой"></textarea></div>' +
                     '<span class="sub-label">Характеристики</span>' +
@@ -194,7 +209,7 @@ function bath_details_mb_callback( $post ) {
         $('#bd_items_wrap').on('click', '.add-slide-btn', function(){
             var wrap = $(this).prev('.bd-gallery-wrap');
             var si = $(this).data('sec-idx');
-            var j = wrap.find('.slide-block').length;
+            var j = nextDetailIndex(wrap, 'gallery');
             var h = '<div class="slide-block">' +
                 '<div class="slide-row">' +
                     '<div class="slide-img-field">' +
@@ -207,6 +222,44 @@ function bath_details_mb_callback( $post ) {
             wrap.append(h);
         });
 
+        /* Add all selected photos to this section, rather than taking only first(). */
+        $('#bd_items_wrap').on('click', '.add-gallery-images', function(){
+            if (!window.wp || typeof wp.media !== 'function') {
+                window.alert('Медиабиблиотека не загрузилась. Обновите страницу и попробуйте снова.');
+                return;
+            }
+            var section = $(this).closest('.bd-section');
+            var wrap = section.find('.bd-gallery-wrap').first();
+            var si = $(this).data('sec-idx');
+            var previousFrame = wp.media.frame;
+            var frame = wp.media({
+                title: 'Выберите фотографии этой беседки или секции',
+                button: { text: 'Добавить в галерею' },
+                library: { type: 'image' },
+                multiple: 'add'
+            });
+            frame.on('select', function(){
+                frame.state().get('selection').each(function(attachment){
+                    var image = attachment.toJSON();
+                    if (!image.url) return;
+                    var j = nextDetailIndex(wrap, 'gallery');
+                    var prefix = 'bath_details[items][' + si + '][gallery][' + j + ']';
+                    var block = $('<div class="slide-block"><div class="slide-row"><div class="slide-img-field"></div></div></div>');
+                    $('<input type="hidden" data-kp-media />').attr('name', prefix + '[img]').val(image.url).appendTo(block.find('.slide-img-field'));
+                    $('<input type="text" class="slide-alt-field" placeholder="Alt" />').attr('name', prefix + '[alt]').val(image.alt || '').appendTo(block.find('.slide-row'));
+                    $('<button type="button" class="button button-small remove-slide">✕</button>').appendTo(block.find('.slide-row'));
+                    wrap.append(block);
+                });
+                wrap.trigger('change');
+            });
+            frame.on('close', function(){
+                if (wp.media.frame !== frame) return;
+                if (previousFrame) wp.media.frame = previousFrame;
+                else delete wp.media.frame;
+            });
+            frame.open();
+        });
+
         /* Remove slide */
         $('#bd_items_wrap').on('click', '.remove-slide', function(){
             $(this).closest('.slide-block').remove();
@@ -216,7 +269,7 @@ function bath_details_mb_callback( $post ) {
         $('#bd_items_wrap').on('click', '.add-feat-btn', function(){
             var wrap = $(this).prev('.bd-feat-wrap');
             var si = $(this).data('sec-idx');
-            var k = wrap.find('.feat-block').length;
+            var k = nextDetailIndex(wrap, 'features');
             var num = String(k + 1).padStart(2, '0');
             var h = '<div class="feat-block">' +
                 '<div class="feat-head"><strong style="font-size:12px;">Новая</strong><button type="button" class="remove-feat button button-small">✕</button></div>' +
@@ -244,7 +297,9 @@ add_action( 'save_post', function ( $post_id ) {
     if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) return;
     if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
-    $raw = $_POST['bath_details'] ?? [];
+    $meta_key = 'gazebos.php' === get_page_template_slug($post_id) ? 'gazebo_details' : 'bath_details';
+    if ('gazebo_details' === $meta_key && !isset($_POST['gazebo_details'])) return;
+    $raw = wp_unslash($_POST[$meta_key] ?? []);
     $clean = [ 'items' => [] ];
 
     if ( ! empty( $raw['items'] ) && is_array( $raw['items'] ) ) {
@@ -290,5 +345,5 @@ add_action( 'save_post', function ( $post_id ) {
         }
     }
 
-    update_post_meta( $post_id, 'bath_details', $clean );
+    update_post_meta( $post_id, $meta_key, $clean );
 } );

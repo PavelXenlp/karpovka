@@ -61,10 +61,6 @@ function platforms_section_box( $post ) {
                     </div>
                     <div class="pl-row">
                         <div>
-                            <label>Количество (например: 156 отзывов)</label>
-                            <input type="text" name="platforms_section[cards][<?php echo $ci; ?>][count]" value="<?php echo esc_attr( $c['count'] ?? '' ); ?>">
-                        </div>
-                        <div>
                             <label>Ссылка</label>
                             <input type="text" name="platforms_section[cards][<?php echo $ci; ?>][link]" value="<?php echo esc_attr( $c['link'] ?? '' ); ?>">
                         </div>
@@ -109,7 +105,6 @@ function platforms_section_box( $post ) {
                 '<div><label>Рейтинг (например: 4.8)</label><input type="text" name="platforms_section[cards]['+i+'][rating]"></div>' +
                 '</div>' +
                 '<div class="pl-row">' +
-                '<div><label>Количество (например: 156 отзывов)</label><input type="text" name="platforms_section[cards]['+i+'][count]"></div>' +
                 '<div><label>Ссылка</label><input type="text" name="platforms_section[cards]['+i+'][link]"></div>' +
                 '</div>' +
                 '<div class="pl-row">' +

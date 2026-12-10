@@ -15,7 +15,7 @@ if (!is_array($ch)) $ch = [];
     <div class="section-head section-head--center reveal">
       <?php if ($e) : ?><p class="eyebrow"><?php echo esc_html($e); ?></p><?php endif; ?>
       <?php if ($tb || $te) : ?>
-        <h2 class="section-title"><?php echo esc_html($tb); ?><?php if ($te) : ?><span class="gold-header"><em><?php echo esc_html($te); ?></em></span><?php endif; ?></h2>
+        <h2 class="section-title"><?php echo esc_html($tb); ?><?php if ($te) : ?> <span class="gold-header"><em><?php echo esc_html($te); ?></em></span><?php endif; ?></h2>
       <?php endif; ?>
       <?php if ($su) : ?><p class="section-sub"><?php echo esc_html($su); ?></p><?php endif; ?>
     </div>

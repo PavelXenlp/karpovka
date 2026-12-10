@@ -10,10 +10,10 @@
  $sec_id   = get_post_meta(get_the_ID(), 'spa_detail_id', true);
 
 // Дефолтные значения
- $eyebrow  = !empty($eyebrow) ? $eyebrow : 'Водная зона';
- $title    = !empty($title)   ? $title   : 'Бассейны и водная зона';
- $gold     = !empty($gold)    ? $gold    : 'водная зона';
- $text     = !empty($text)    ? $text    : 'Подогреваемый бассейн с панорамным видом на сосновый лес, джакузи с гидромассажем и зона отдыха с шезлонгами.';
+ $eyebrow = karpovka_meta_default(get_the_ID(), 'spa_detail_eyebrow', $eyebrow, 'Водная зона');
+ $title = karpovka_meta_default(get_the_ID(), 'spa_detail_title', $title, 'Бассейны и водная зона');
+ $gold = karpovka_meta_default(get_the_ID(), 'spa_detail_gold', $gold, 'водная зона');
+ $text = karpovka_meta_default(get_the_ID(), 'spa_detail_text', $text, 'Подогреваемый бассейн с панорамным видом на сосновый лес, джакузи с гидромассажем и зона отдыха с шезлонгами.');
  $sec_id   = !empty($sec_id)  ? $sec_id  : 'pool';
  $features = !empty($features) && is_array($features) ? $features : array();
 ?>
@@ -24,7 +24,7 @@
 
       <div class="c-spa-detail__text">
         <div class="section-head">
-          <h2 class="eyebrow"><?php echo esc_html($eyebrow); ?></h2>
+          <?php if ($eyebrow !== '') : ?><h2 class="eyebrow"><?php echo esc_html($eyebrow); ?></h2><?php endif; ?>
           <h2 class="section-title">
             <?php echo esc_html($title); ?>
             <?php if ($gold) : ?>

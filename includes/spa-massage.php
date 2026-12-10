@@ -11,11 +11,11 @@
  $sec_id    = get_post_meta(get_the_ID(), 'spa_massage_id', true);
  $items     = get_post_meta(get_the_ID(), 'spa_massage_items', true);
 
- $eyebrow   = !empty($eyebrow)    ? $eyebrow    : 'Массаж';
- $title     = !empty($title)      ? $title      : 'Виды массажа';
- $gold      = !empty($gold)       ? $gold       : 'массажа';
- $subtitle  = !empty($subtitle)   ? $subtitle   : 'От классического до авторских программ — выберите процедуру под ваши задачи';
- $btn_text  = !empty($btn_text)   ? $btn_text   : 'Полный прайс-лист';
+ $eyebrow = karpovka_meta_default(get_the_ID(), 'spa_massage_eyebrow', $eyebrow, 'Массаж');
+ $title = karpovka_meta_default(get_the_ID(), 'spa_massage_title', $title, 'Виды массажа');
+ $gold = karpovka_meta_default(get_the_ID(), 'spa_massage_gold', $gold, 'массажа');
+ $subtitle = karpovka_meta_default(get_the_ID(), 'spa_massage_subtitle', $subtitle, 'От классического до авторских программ — выберите процедуру под ваши задачи');
+ $btn_text = karpovka_meta_default(get_the_ID(), 'spa_massage_btn_text', $btn_text, 'Полный прайс-лист');
  $btn_link  = !empty($btn_link)   ? $btn_link   : '#price';
  $sec_id    = !empty($sec_id)     ? $sec_id     : 'massage';
  $items     = !empty($items) && is_array($items) ? $items : array();

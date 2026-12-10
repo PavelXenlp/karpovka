@@ -7,6 +7,9 @@ add_action('add_meta_boxes_articles', function () {
 function karpovka_article_related_box($post)
 {
     wp_nonce_field('karpovka_article_related', 'karpovka_article_related_nonce');
+    $background = metadata_exists('post', $post->ID, 'article_related_background')
+        ? get_post_meta($post->ID, 'article_related_background', true)
+        : get_theme_file_uri('/assets/img/imgs/1.jpg_1.jpeg');
     $selected = get_post_meta($post->ID, 'article_related_ids', true);
     $selected = is_array($selected) ? array_map('absint', $selected) : array();
     $articles = get_posts(array(
@@ -45,6 +48,11 @@ function karpovka_article_related_box($post)
         @media (max-width:782px){#karpovka_article_related .kp-related-picker__toolbar{align-items:stretch;flex-direction:column}.kp-related-picker__count{white-space:normal}}
     </style>
     <div class="kp-related-picker" data-kp-related-picker>
+        <div data-kp-content-controls>
+            <p><label><strong>Фоновое изображение секции</strong></label></p>
+            <input type="hidden" name="article_related_background" value="<?php echo esc_attr($background); ?>" data-kp-media>
+            <p class="description">Выберите фон из медиатеки. Его можно заменить или убрать; затемнение применяется автоматически.</p>
+        </div>
         <p>Отметьте статьи для блока «Похожие статьи». Рекомендуется не более трёх.</p>
         <div class="kp-related-picker__toolbar">
             <label class="screen-reader-text" for="kp-related-search-<?php echo esc_attr($post->ID); ?>">Поиск статей</label>
@@ -108,4 +116,8 @@ add_action('save_post_articles', function ($post_id) {
         return $id !== (int) $post_id && 'articles' === get_post_type($id);
     }));
     update_post_meta($post_id, 'article_related_ids', $ids);
+    if (array_key_exists('article_related_background', $_POST)) {
+        $background = is_string($_POST['article_related_background']) ? esc_url_raw(wp_unslash($_POST['article_related_background'])) : '';
+        update_post_meta($post_id, 'article_related_background', $background);
+    }
 });

@@ -1,12 +1,14 @@
 <?php
 $post_id = get_the_ID();
+if (!karpovka_reviews_is_home($post_id)) { include __DIR__.'/page-reviews.php'; return; }
 $layout = get_post_meta($post_id, 'spa_reviews_layout', true) ?: 'slider';
 $eyebrow = get_post_meta($post_id, 'spa_reviews_eyebrow', true);
-$title = get_post_meta($post_id, 'spa_reviews_title', true) ?: 'Отзывы наших гостей';
-$gold = get_post_meta($post_id, 'spa_reviews_gold', true) ?: 'гостей';
+$title = karpovka_meta_default($post_id, 'spa_reviews_title', get_post_meta($post_id, 'spa_reviews_title', true), 'Отзывы наших гостей');
+$gold = karpovka_meta_default($post_id, 'spa_reviews_gold', get_post_meta($post_id, 'spa_reviews_gold', true), 'гостей');
 $subtitle = get_post_meta($post_id, 'spa_reviews_subtitle', true);
 $reviews = get_post_meta($post_id, 'spa_reviews_items', true);
 $reviews = is_array($reviews) ? $reviews : array();
+if (function_exists('karpovka_published_site_reviews')) $reviews = array_merge(karpovka_published_site_reviews($post_id),$reviews);
 
 $review_stars = static function ($count) {
   $count = max(1, min(5, (int) $count));

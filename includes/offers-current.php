@@ -6,6 +6,13 @@ if (!$wanted) {
     return;
 }
 
+if ($wanted === 'home-promotions') {
+    if (!function_exists('karpovka_initialize_home_offers')) {
+        require_once dirname(__DIR__) . '/inc/home_offers.php';
+    }
+    karpovka_initialize_home_offers(get_the_ID());
+}
+
 $stored = get_post_meta(get_the_ID(), 'offers_sections', true);
 
 if (!is_array($stored) || empty($stored)) {
@@ -67,18 +74,11 @@ $page_id = get_the_ID();
     <div class="container">
 
         <div class="section-head section-head--center reveal">
-            <p class="eyebrow">Форматы</p>
-
-            <h2 class="section-title">
-                Выберите свой
-                <span class="gold-header">
-                    <em>формат</em>
-                </span>
-            </h2>
-
-            <p class="section-sub">
-                Три варианта организации рыбалки для разных целей
-            </p>
+            <?php if (!empty($sec['eyebrow'])) : ?><p class="eyebrow"><?php echo esc_html($sec['eyebrow']); ?></p><?php endif; ?>
+            <?php if (!empty($sec['title_before']) || !empty($sec['title_em'])) : ?>
+            <h2 class="section-title"><?php echo esc_html($sec['title_before'] ?? ''); ?><?php if (!empty($sec['title_em'])) : ?> <span class="gold-header"><em><?php echo esc_html($sec['title_em']); ?></em></span><?php endif; ?></h2>
+            <?php endif; ?>
+            <?php if (!empty($sec['sub'])) : ?><p class="section-sub"><?php echo esc_html($sec['sub']); ?></p><?php endif; ?>
         </div>
 
         <?php if (!empty($cards)) : ?>
@@ -239,195 +239,7 @@ $page_id = get_the_ID();
         }
         ?>
 
-        <div
-            class="fishing-modal"
-            id="<?php echo esc_attr($modal_id); ?>"
-            hidden
-            aria-hidden="true">
-
-            <div
-                class="fishing-modal__overlay"
-                data-fishing-modal-close></div>
-
-            <div
-                class="fishing-modal__dialog"
-                role="dialog"
-                aria-modal="true"
-                aria-label="<?php echo esc_attr($title); ?>">
-
-                <button
-                    class="fishing-modal__close"
-                    type="button"
-                    data-fishing-modal-close
-                    aria-label="Закрыть">
-                    <svg class="icon" aria-hidden="true">
-                        <use href="#icon-close"></use>
-                    </svg>
-                </button>
-
-                <?php if ($image) : ?>
-
-                    <img
-                        class="fishing-modal__photo"
-                        src="<?php echo esc_url($image); ?>"
-                        alt="<?php echo esc_attr($title); ?>">
-
-                <?php endif; ?>
-
-                <div class="fishing-modal__body">
-
-                    <?php if ($badge) : ?>
-
-                        <span class="fishing-modal__badge">
-                            <?php echo esc_html($badge); ?>
-                        </span>
-
-                    <?php endif; ?>
-
-                    <?php if ($title) : ?>
-
-                        <h2 class="fishing-modal__title">
-                            <?php echo esc_html($title); ?>
-                        </h2>
-
-                    <?php endif; ?>
-
-                    <?php if ($meta) : ?>
-
-                        <p class="fishing-modal__meta">
-                            <?php echo esc_html($meta); ?>
-                        </p>
-
-                    <?php endif; ?>
-
-                    <?php if ($modal_text) : ?>
-
-                        <div class="fishing-modal__desc">
-                            <?php echo nl2br(esc_html($modal_text)); ?>
-                        </div>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($modal_conditions)) : ?>
-
-                        <div class="fishing-modal__conditions c-offers-card__conditions">
-
-                            <?php foreach ($modal_conditions as $cond) : ?>
-
-                                <?php
-                                if (!is_array($cond)) {
-                                    continue;
-                                }
-
-                                $cond_icon = !empty($cond['icon'])
-                                    ? $cond['icon']
-                                    : 'fa-regular fa-circle';
-
-                                $cond_text = !empty($cond['text'])
-                                    ? $cond['text']
-                                    : '';
-
-                                if (empty($cond_text)) {
-                                    continue;
-                                }
-                                ?>
-
-                                <span class="c-offers-card__cond">
-                                    <i class="<?php echo esc_attr($cond_icon); ?>"></i>
-                                    <?php echo esc_html($cond_text); ?>
-                                </span>
-
-                            <?php endforeach; ?>
-
-                        </div>
-
-                    <?php endif; ?>
-
-                    <?php if (!empty($includes)) : ?>
-
-                        <div class="fishing-modal__includes">
-
-                            <h3 class="fishing-modal__includes-title">
-                                Что входит
-                            </h3>
-
-                            <ul class="fishing-modal__includes-list">
-
-                                <?php foreach ($includes as $include) : ?>
-
-                                    <li>
-                                        <svg class="icon" aria-hidden="true">
-                                            <use href="#icon-check"></use>
-                                        </svg>
-
-                                        <span>
-                                            <?php echo esc_html($include); ?>
-                                        </span>
-                                    </li>
-
-                                <?php endforeach; ?>
-
-                            </ul>
-
-                        </div>
-
-                    <?php endif; ?>
-
-                    <?php if ($price || $price_unit || $link) : ?>
-
-                        <div class="fishing-modal__foot">
-
-                            <?php if ($price || $price_unit) : ?>
-
-                                <div class="fishing-modal__price-wrap">
-
-                                    <?php if ($price) : ?>
-
-                                        <p class="fishing-modal__price">
-                                            <?php echo esc_html($price); ?>
-                                        </p>
-
-                                    <?php endif; ?>
-
-                                    <?php if ($price_unit) : ?>
-
-                                        <small class="fishing-modal__price-unit">
-                                            <?php echo esc_html($price_unit); ?>
-                                        </small>
-
-                                    <?php endif; ?>
-
-                                </div>
-
-                            <?php endif; ?>
-
-                            <?php if ($link) : ?>
-
-                                <a
-                                    href="<?php echo esc_url($link); ?>"
-                                    class="btn btn--gold js-open-modal-callback">
-                                    Узнать подробности
-                                </a>
-
-                            <?php else : ?>
-
-                                <button
-                                    type="button"
-                                    class="btn btn--gold js-open-modal-callback">
-                                    Узнать подробности
-                                </button>
-
-                            <?php endif; ?>
-
-                        </div>
-
-                    <?php endif; ?>
-
-                </div>
-
-            </div>
-
-        </div>
+        <?php $modal_button_text='Узнать подробности'; $modal_direct_link=false; $modal_includes_title='Что входит'; include __DIR__ . '/offer-modal.php'; ?>
 
     <?php endforeach; ?>
 

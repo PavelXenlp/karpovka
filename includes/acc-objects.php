@@ -29,6 +29,9 @@ if ( empty( $v ) ) return;
 if ( empty( $cards ) ) return;
 ?>
 
+<span id="eco-houses" class="acc-category-anchor" aria-hidden="true"></span>
+<span id="hotel-rooms" class="acc-category-anchor" aria-hidden="true"></span>
+<span id="guest-houses" class="acc-category-anchor" aria-hidden="true"></span>
 <section class="section acc-objects" id="objects">
     <div class="section-head reveal">
         <?php if ( $eyebrow ) : ?>
@@ -115,6 +118,7 @@ if ( empty( $cards ) ) return;
                         <?php if ( $ps ) : ?><small><?php echo esc_html( $ps ); ?></small><?php endif; ?>
                     </p>
                     <?php endif; ?>
+                    <?php if ( ! empty( $card['price_2027'] ) ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                     <div class="acc-card__actions">
                         <?php if ( $more_link ) : ?>
                         <a class="btn btn--ghost" href="<?php echo esc_url( $more_link ); ?>"><?php echo esc_html( $more_text ); ?></a>

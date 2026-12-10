@@ -1,6 +1,9 @@
 .house-page {
-  background: #f4f1ea;
-  color: #24362f;
+  --house-bg-base: var(--navy, #123d34);
+  --house-bg-alt: var(--navy-800, #17493c);
+  --house-bg-deep: var(--navy-900, #0e332b);
+  background: var(--navy-900, #0e332b);
+  color: var(--cream, #f8f5ee);
 }
 .house-page em {
   color: var(--gold);
@@ -71,6 +74,7 @@
   letter-spacing: 0;
 }
 .house-hero h1 {
+  color: var(--cream, #f8f5ee);
   max-width: 680px;
   margin: 0 0 22px;
   font-family: var(--serif);
@@ -140,6 +144,7 @@
   letter-spacing: 0;
 }
 .house-booking__head strong {
+  color: var(--cream, #f8f5ee);
   font-family: var(--serif);
   font-size: 28px;
   font-weight: 500;
@@ -205,7 +210,7 @@
 }
 .house-overview {
   padding: 96px 0;
-  background: #f4f1ea;
+  background: var(--house-bg-base);
 }
 .house-overview__grid {
   display: grid;
@@ -221,13 +226,13 @@
   font-size: 46px;
   font-weight: 500;
   line-height: 1.12;
-  color: #173d34;
+  color: var(--cream, #f8f5ee);
   letter-spacing: 0;
 }
 .house-overview__intro {
   max-width: 760px;
   margin: 0;
-  color: #53645e;
+  color: rgba(248, 245, 238, 0.76);
   font-size: 16px;
   line-height: 1.85;
 }
@@ -238,12 +243,12 @@
   margin: 34px 0 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid #d8d4cb;
+  border-top: 1px solid rgba(200, 164, 108, 0.25);
 }
 .house-feature-list li {
   position: relative;
   padding: 15px 10px 15px 25px;
-  border-bottom: 1px solid #d8d4cb;
+  border-bottom: 1px solid rgba(200, 164, 108, 0.25);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -260,7 +265,7 @@
 .house-rate {
   padding: 28px;
   border-top: 3px solid var(--gold);
-  background: #173d34;
+  background: var(--house-bg-deep);
   color: #fff;
 }
 .house-rate__label {
@@ -294,7 +299,7 @@
 }
 .house-equipment {
   padding: 92px 0;
-  background: #fff;
+  background: var(--house-bg-alt);
 }
 .house-section-head {
   display: flex;
@@ -312,14 +317,14 @@
 .house-section-head > p {
   max-width: 390px;
   margin: 0;
-  color: #65736e;
+  color: rgba(248, 245, 238, 0.76);
   font-size: 13px;
   line-height: 1.7;
 }
 .house-section-head > a {
-  border-bottom: 1px solid #9eaa9f;
+  border-bottom: 1px solid rgba(200, 164, 108, 0.45);
   padding-bottom: 4px;
-  color: #31594d;
+  color: var(--gold, #c8a46c);
   font-size: 13px;
 }
 .house-equipment__grid {
@@ -328,7 +333,7 @@
   gap: 1px;
   margin: 0;
   padding: 1px;
-  background: #dde1dd;
+  background: rgba(200, 164, 108, 0.25);
   list-style: none;
 }
 .house-equipment__grid li {
@@ -337,7 +342,7 @@
   gap: 12px;
   min-height: 112px;
   padding: 22px;
-  background: #f8f8f5;
+  background: var(--house-bg-base);
 }
 .house-equipment__grid span {
   color: #b8945a;
@@ -346,16 +351,16 @@
 }
 .house-equipment__grid p {
   margin: 0;
-  color: #42534d;
+  color: rgba(248, 245, 238, 0.76);
   font-size: 13px;
   line-height: 1.65;
 }
 .house-equipment__grid strong {
-  color: #173d34;
+  color: var(--cream, #f8f5ee);
 }
 .house-gallery-section {
   padding: 92px 0;
-  background: #e9ede9;
+  background: var(--house-bg-deep);
 }
 .house-gallery-grid {
   display: grid;
@@ -403,7 +408,7 @@
 }
 .house-bottom-booking {
   padding: 72px 0;
-  background: #173d34;
+  background: var(--house-bg-base);
   color: #fff;
 }
 .house-bottom-booking__inner {
@@ -429,7 +434,7 @@
 }
 .house-related {
   padding: 90px 0 110px;
-  background: #f4f1ea;
+  background: var(--house-bg-alt);
 }
 .house-related__grid {
   display: grid;
@@ -439,7 +444,7 @@
 .house-related-card {
   display: grid;
   grid-template-rows: 240px 1fr;
-  background: #fff;
+  background: var(--navy, #123d34);
   border-bottom: 2px solid transparent;
   transition:
     transform 0.25s,
@@ -458,7 +463,7 @@
   padding: 20px;
 }
 .house-related-card span {
-  color: #a07c43;
+  color: var(--gold, #c8a46c);
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -468,17 +473,17 @@
   font-family: var(--serif);
   font-size: 23px;
   font-weight: 500;
-  color: #173d34;
+  color: var(--cream, #f8f5ee);
 }
 .house-related-card p {
   min-height: 42px;
   margin: 0 0 16px;
-  color: #66746f;
+  color: rgba(248, 245, 238, 0.76);
   font-size: 12px;
   line-height: 1.6;
 }
 .house-related-card strong {
-  color: #173d34;
+  color: var(--cream, #f8f5ee);
   font-size: 14px;
 }
 @media (max-width: 1050px) {
@@ -592,3 +597,6 @@
     justify-content: center;
   }
 }
+
+.house-page .house-related-card strong { color: var(--gold, #c8a46c); }
+.house-page .house-rate p.house-future-price { color: #e4c68e; }

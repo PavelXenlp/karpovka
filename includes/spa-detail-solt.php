@@ -7,20 +7,18 @@
  $img      = get_post_meta(get_the_ID(), 'spa_salt_img', true);
  $sec_id   = get_post_meta(get_the_ID(), 'spa_salt_id', true);
 
- $eyebrow  = !empty($eyebrow) ? $eyebrow : 'Галотерапия';
- $title    = !empty($title)   ? $title   : 'Соляная комната';
- $gold     = !empty($gold)    ? $gold    : 'комната';
- $text     = !empty($text)    ? $text    : 'Природная соляная пещера из гималайской соли — эффективная профилактика простудных заболеваний, астмы и аллергии. Микроклимат комнаты укрепляет иммунитет и улучшает состояние кожи.';
+ $eyebrow = karpovka_meta_default(get_the_ID(), 'spa_salt_eyebrow', $eyebrow, 'Галотерапия');
+ $title = karpovka_meta_default(get_the_ID(), 'spa_salt_title', $title, 'Соляная комната');
+ $gold = karpovka_meta_default(get_the_ID(), 'spa_salt_gold', $gold, 'комната');
+ $text = karpovka_meta_default(get_the_ID(), 'spa_salt_text', $text, 'Природная соляная пещера из гималайской соли — эффективная профилактика простудных заболеваний, астмы и аллергии. Микроклимат комнаты укрепляет иммунитет и улучшает состояние кожи.');
  $sec_id   = !empty($sec_id)  ? $sec_id  : 'salt';
  $features = !empty($features) && is_array($features) ? $features : array();
 ?>
 
 <section class="c-spa-detail c-spa-detail--reversed" id="<?php echo esc_attr($sec_id); ?>">
   <div class="container">
-    <div class="c-spa-detail__layout reveal">
-      <div class="c-spa-detail__text">
-        <div class="section-head">
-          <h2 class="eyebrow"><?php echo esc_html($eyebrow); ?></h2>
+        <div class="section-head section-head--center reveal">
+          <?php if ($eyebrow !== '') : ?><h2 class="eyebrow"><?php echo esc_html($eyebrow); ?></h2><?php endif; ?>
           <h2 class="section-title">
             <?php echo esc_html($title); ?>
             <?php if ($gold) : ?>
@@ -28,6 +26,8 @@
             <?php endif; ?>
           </h2>
         </div>
+    <div class="c-spa-detail__layout reveal">
+      <div class="c-spa-detail__text">
         <?php if ($text) : ?>
           <p><?php echo wp_kses_post(nl2br($text)); ?></p>
         <?php endif; ?>

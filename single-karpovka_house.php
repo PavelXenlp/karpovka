@@ -38,15 +38,18 @@ $related = get_posts( [
                     <?php if ( $card['meta'] ) : ?><span><?php echo esc_html( $card['meta'] ); ?></span><?php endif; ?>
                     <?php if ( $card['price'] ) : ?><span class="house-hero__price"><?php echo esc_html( trim( $card['price_prefix'].' '.$card['price'].' '.$card['price_suffix'] ) ); ?></span><?php endif; ?>
                 </div>
+                <?php if ( $card['price_2027'] ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                 <?php if ( count( $gallery ) > 1 ) : ?><button class="house-photo-link" type="button" data-house-open-gallery>Смотреть <?php echo count( $gallery ); ?> фото</button><?php endif; ?>
+                <?php echo karpovka_social_links_html(karpovka_hero_social_links($house_id),'c-hero__socials'); ?>
             </div>
 
-            <form class="house-booking" data-booking-form>
+            <form data-form-key="house-booking" class="house-booking" id="house-booking" data-booking-form>
                 <input type="hidden" name="house" value="<?php echo esc_attr( $title ); ?>">
                 <div class="house-booking__head">
                     <span>Бронирование</span>
                     <strong><?php echo $card['price'] ? esc_html( trim( $card['price_prefix'].' '.$card['price'] ) ) : 'Уточнить стоимость'; ?></strong>
                     <?php if ( $card['price_suffix'] ) : ?><small><?php echo esc_html( $card['price_suffix'] ); ?></small><?php endif; ?>
+                    <?php if ( $card['price_2027'] ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                 </div>
                 <div class="house-booking__dates">
                     <div class="house-booking__field"><label for="house-checkin">Заезд</label><input id="house-checkin" name="checkin" type="date" required></div>
@@ -83,6 +86,7 @@ $related = get_posts( [
             <aside class="house-rate">
                 <p class="house-rate__label">Стоимость проживания</p>
                 <?php if ( $card['price'] ) : ?><p class="house-rate__price"><span><?php echo esc_html( $card['price_prefix'] ); ?></span> <?php echo esc_html( $card['price'] ); ?> <small><?php echo esc_html( $card['price_suffix'] ); ?></small></p><?php endif; ?>
+                <?php if ( $card['price_2027'] ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                 <?php if ( $card['details_pricenote'] ) : ?><p><?php echo esc_html( $card['details_pricenote'] ); ?></p><?php endif; ?>
                 <a class="btn btn--gold" href="#house-booking-bottom">Оставить заявку</a>
             </aside>
@@ -106,13 +110,13 @@ $related = get_posts( [
             <div class="house-section-head"><div><p class="eyebrow">Фотографии</p><h2><?php echo esc_html( $title ); ?> <em>в деталях</em></h2></div><p><?php echo count( $gallery ); ?> фотографий интерьера и территории объекта.</p></div>
             <div class="house-gallery-grid">
                 <?php foreach ( array_slice( $gallery, 0, 7 ) as $index => $image ) : ?>
-                    <a class="house-gallery-grid__item<?php echo 0 === $index ? ' house-gallery-grid__item--lead' : ''; ?>" href="<?php echo esc_url( $image ); ?>" data-fancybox="house-gallery" data-caption="<?php echo esc_attr( $title . ', фото ' . ( $index + 1 ) ); ?>">
+                    <a class="house-gallery-grid__item<?php echo 0 === $index ? ' house-gallery-grid__item--lead' : ''; ?>" href="<?php echo esc_url( $image ); ?>" data-fancybox="house-gallery">
                         <img src="<?php echo esc_url( $image ); ?>" alt="<?php echo esc_attr( $title ); ?>, фото <?php echo (int) $index + 1; ?>" loading="lazy">
                         <?php if ( 6 === $index && count( $gallery ) > 7 ) : ?><span>+<?php echo count( $gallery ) - 7; ?> фото</span><?php endif; ?>
                     </a>
                 <?php endforeach; ?>
                 <?php foreach ( array_slice( $gallery, 7 ) as $hidden_index => $image ) : ?>
-                    <a class="house-gallery-grid__hidden" href="<?php echo esc_url( $image ); ?>" data-fancybox="house-gallery" data-caption="<?php echo esc_attr( $title . ', фото ' . ( $hidden_index + 8 ) ); ?>" aria-hidden="true" tabindex="-1"></a>
+                    <a class="house-gallery-grid__hidden" href="<?php echo esc_url( $image ); ?>" data-fancybox="house-gallery" aria-hidden="true" tabindex="-1"></a>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -120,7 +124,7 @@ $related = get_posts( [
     <?php endif; ?>
 
     <section class="house-bottom-booking" id="house-booking-bottom">
-        <div class="container house-bottom-booking__inner"><div><p class="eyebrow">Подбор и бронирование</p><h2>Уточнить свободные <em>даты</em></h2><p>Позвоните нам или вернитесь к форме бронирования. Администратор подтвердит стоимость и поможет добавить SPA, баню или питание.</p></div><div class="house-bottom-booking__actions"><a class="btn btn--gold" href="#top" data-scroll-house-booking>Выбрать даты</a><a class="btn btn--ghost" href="tel:+79850200203">+7 (985) 020-02-03</a></div></div>
+        <div class="container house-bottom-booking__inner"><div><p class="eyebrow">Подбор и бронирование</p><h2>Уточнить свободные <em>даты</em></h2><p>Позвоните нам или вернитесь к форме бронирования. Администратор подтвердит стоимость и поможет добавить SPA, баню или питание.</p></div><div class="house-bottom-booking__actions"><a class="btn btn--gold" href="#house-booking" data-scroll-house-booking>Выбрать даты</a><a class="btn btn--ghost" href="tel:+79850200203">+7 (985) 020-02-03</a></div></div>
     </section>
 
     <?php if ( $related ) : ?>
@@ -130,7 +134,7 @@ $related = get_posts( [
 
 <script>
 (function(){
-    if(window.Fancybox){Fancybox.bind('[data-fancybox="house-gallery"]',{});}
+    if(window.Fancybox){Fancybox.bind('[data-fancybox="house-gallery"]',{Carousel:{formatCaption:()=>''}});}
     var openAll=document.querySelector('[data-house-open-gallery]');if(openAll)openAll.addEventListener('click',function(){var first=document.querySelector('[data-fancybox="house-gallery"]');if(first)first.click();});
     var checkin=document.getElementById('house-checkin'),checkout=document.getElementById('house-checkout');if(checkin&&checkout){var today=new Date().toISOString().split('T')[0];checkin.min=today;checkout.min=today;checkin.addEventListener('change',function(){checkout.min=checkin.value||today;if(checkout.value&&checkout.value<=checkin.value)checkout.value='';});}
     document.querySelectorAll('[data-scroll-house-booking]').forEach(function(link){link.addEventListener('click',function(e){e.preventDefault();document.querySelector('.house-booking').scrollIntoView({behavior:'smooth',block:'center'});});});

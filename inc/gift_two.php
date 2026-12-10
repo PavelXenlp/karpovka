@@ -25,6 +25,8 @@ function kp_gift_two_box_cb($post) {
         ),
         'logo'    => '',
         'qr'      => '',
+        'button_text' => 'Активировать бонусную карту',
+        'button_url' => karpovka_uds_activation_url(),
     );
 
     $data = get_post_meta($post->ID, 'kp_gift_two', true);
@@ -93,6 +95,9 @@ function kp_gift_two_box_cb($post) {
         <input type="hidden" name="kp_gift_two[qr]" value="<?php echo esc_attr($data['qr']); ?>" data-kp-media>
     </div>
 
+    <div class="kp-g2-grp">Кнопка под QR-кодом</div>
+    <div class="kp-g2"><label>Текст кнопки</label><input type="text" name="kp_gift_two[button_text]" value="<?php echo esc_attr($data['button_text']); ?>"></div>
+    <div class="kp-g2"><label>Ссылка активации</label><input type="text" name="kp_gift_two[button_url]" value="<?php echo esc_attr($data['button_url']); ?>"></div>
     <script>
     (function($) {
         $('.kp-add-step').on('click', function() {
@@ -145,6 +150,8 @@ add_action('save_post', function ($post_id) {
         'steps'   => $steps,
         'logo'    => esc_url_raw($raw['logo'] ?? ''),
         'qr'      => esc_url_raw($raw['qr'] ?? ''),
+        'button_text' => sanitize_text_field(wp_unslash($raw['button_text'] ?? '')),
+        'button_url' => esc_url_raw(wp_unslash($raw['button_url'] ?? '')),
     );
 
     update_post_meta($post_id, 'kp_gift_two', $data);

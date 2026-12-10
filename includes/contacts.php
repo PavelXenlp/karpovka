@@ -37,7 +37,7 @@
               </div> -->
           </div>
 
-          <form class="contacts2__form" data-callback-form>
+          <form data-form-key="contacts-callback" class="contacts2__form" data-callback-form>
             <h3 class="contacts2__form-title">Остались вопросы?</h3>
             <p class="contacts2__form-sub">
               Оставьте контакты — перезвоним и поможем с бронированием.

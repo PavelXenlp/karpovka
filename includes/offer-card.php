@@ -30,7 +30,7 @@ function karpovka_offer_card($card, $modal_id)
 
 function karpovka_offer_modal($card, $modal_id)
 {
-    $details = ! empty($card['modal_text']) ? $card['modal_text'] : ($card['desc'] ?? '');
+    $details = $card['modal_text'] ?? ($card['desc'] ?? '');
     $link = $card['link'] ?? '';
     ?>
     <div class="offers-modal" id="<?php echo esc_attr($modal_id); ?>" hidden>

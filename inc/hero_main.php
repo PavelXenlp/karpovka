@@ -123,7 +123,8 @@ function hero_main_section_box( $post ) {
 
     <!-- СОЦСЕТИ -->
     <h3 style="margin-top:14px">Социальные ссылки</h3>
-    <p style="font-size:12px;color:#666">Полный SVG-код иконки (включая тег &lt;svg&gt;...&lt;/svg&gt;)</p>
+    <p style="font-size:12px;color:#666">На сайте выводятся телефон, почта, VK, Telegram и MAX. Иконки единые, отсутствующие ссылки дополняются автоматически.</p>
+    <div class="hm-field"><label>Ссылка MAX</label><input type="text" name="hero_max" value="<?php echo esc_attr(get_post_meta($post->ID,'hero_max',true) ?: karpovka_social_defaults()['max']); ?>"></div>
     <div id="hm-socials">
         <?php if ( ! empty( $socials ) ) : ?>
             <?php foreach ( $socials as $sci => $sc ) : ?>
@@ -233,6 +234,7 @@ add_action( 'save_post', function ( $post_id ) {
     if ( ! current_user_can( 'edit_post', $post_id ) ) return;
 
     $raw = $_POST['hero_main'] ?? [];
+    if (isset($_POST['hero_max']) && is_string($_POST['hero_max'])) update_post_meta($post_id,'hero_max',esc_url_raw(wp_unslash($_POST['hero_max']),['https','http']));
 
     $slides = [];
     if ( ! empty( $raw['slides'] ) && is_array( $raw['slides'] ) ) {

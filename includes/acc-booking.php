@@ -13,6 +13,8 @@ if ( empty( $v ) ) return;
  $submit_text  = $v['submit_text'] ?? 'Отправить заявку';
  $privacy_text = $v['privacy_text'] ?? '';
  $privacy_link = $v['privacy_link'] ?? '#';
+ $bg_image     = $v['bg_image'] ?? (get_post_meta(get_the_ID(), 'hero_photo', true) ?: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80');
+ $email        = $v['email'] ?? 'karpovka59@yandex.ru';
 
 // Индексируем поля по ключу для быстрого доступа
  $fields_idx = [];
@@ -24,11 +26,13 @@ foreach ( $fields_raw as $f ) {
 };
 ?>
 
-<section class="acc-booking" id="booking">
+<section class="acc-booking acc-booking--photo c-form-section" id="booking">
+    <div class="c-form-section__bg" aria-hidden="true"><?php if ($bg_image) : ?><img class="c-form-section__image" src="<?php echo esc_url($bg_image); ?>" alt="" loading="lazy"><?php endif; ?></div>
+    <div class="container">
     <div class="acc-booking__inner">
-        <div class="acc-booking__copy reveal">
+        <div class="acc-booking__copy c-form-layout__text reveal">
             <?php if ( $eyebrow ) : ?>
-            <p class="eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
+            <p class="c-form-layout__label"><?php echo esc_html( $eyebrow ); ?></p>
             <?php endif; ?>
 
             <?php if ( $title ) : ?>
@@ -50,21 +54,28 @@ foreach ( $fields_raw as $f ) {
             </ul>
             <?php endif; ?>
 
-            <?php if ( ! empty( $phones ) ) : ?>
-            <div class="acc-booking__contacts">
+            <?php if ( ! empty( $phones ) || $email ) : ?>
+            <ul class="c-form-layout__contacts">
                 <?php foreach ( $phones as $ph ) :
                     $num  = $ph['number'] ?? '';
                     $disp = $ph['display'] ?? $num;
                     if ( $num === '' ) continue;
                 ?>
-                <a class="acc-booking__phone" href="tel:<?php echo esc_attr( $num ); ?>"><?php echo esc_html( $disp ); ?></a>
+                <li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.11 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <a href="tel:<?php echo esc_attr( $num ); ?>"><?php echo esc_html( $disp ); ?></a>
+                </li>
                 <?php endforeach; ?>
-            </div>
+                <?php if ($email) : ?><li>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <a href="mailto:<?php echo esc_attr($email); ?>"><?php echo esc_html($email); ?></a>
+                </li><?php endif; ?>
+            </ul>
             <?php endif; ?>
         </div>
 
-        <div class="acc-form form-background reveal">
-            <form data-callback-form>
+        <div class="acc-form c-form-layout__form-wrap reveal">
+            <form class="c-form" data-form-key="accommodation-selection" data-callback-form>
                 <div class="acc-form__row">
                     <div class="acc-form__field">
                         <label for="af-name"><?php echo esc_html( $field( 'name', 'label', 'Ваше имя' ) ); ?></label>
@@ -115,5 +126,6 @@ foreach ( $fields_raw as $f ) {
                 <?php endif; ?>
             </form>
         </div>
+    </div>
     </div>
 </section>
