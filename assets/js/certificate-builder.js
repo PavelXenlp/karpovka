@@ -466,8 +466,10 @@
     form.addEventListener('change', update);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      status.classList.remove('is-error');
       if (form.dataset.submitting === 'true' || (submittedSignature && submittedSignature === signature())) return;
       update();
+      if (window.karpovkaForms && !window.karpovkaForms.validate(form)) return;
       if (readingImage) { status.textContent = 'Дождитесь проверки фотографии.'; return; }
       const selected = form.querySelector('input[name="design"]:checked');
       if (!selected || (selected === customRadio && !customFile)) { status.textContent = 'Выберите оформление или загрузите свою фотографию.'; return; }
@@ -497,9 +499,9 @@
         body.set('show_validity', '1');
         // Настоящий номер записи получаем до снимка, чтобы PNG и заявка совпадали.
         if (!reservation || reservation.expires <= Date.now() / 1000) {
-          status.textContent = 'Присваиваем номер сертификата…';
+          
           const prepare = new FormData(form);
-          for (const name of ['amount','design','text_layout','recipient','wish','name','phone','email','contact','consent','page_id','website','show_recipient','show_wish']) {
+          for (const name of ['amount','design','text_layout','recipient','wish','name','phone','email','contact','consent','consent_purpose','page_id','website','show_recipient','show_wish']) {
             const value = body.get(name); if (value !== null) prepare.set(name, value);
           }
           prepare.delete('custom_background');
@@ -508,7 +510,10 @@
           prepare.set('show_validity', '1'); prepare.set('reserve_number', '1');
           const preparedResponse = await fetch(window.karpovkaCertificates.url, {method:'POST',body:prepare,credentials:'same-origin'});
           const prepared = await preparedResponse.json();
-          if (!prepared.success || !prepared.data?.reservation) throw new Error(prepared.data?.message || 'Не удалось присвоить номер сертификата. Попробуйте ещё раз.');
+          if (!prepared.success || !prepared.data?.reservation) {
+            window.karpovkaForms?.showErrors(form,prepared.data?.fields||{});
+            throw new Error(prepared.data?.message || 'Не удалось присвоить номер сертификата. Попробуйте ещё раз.');
+          }
           reservation = prepared.data.reservation;
           reservation.signature = signature();
           update();
@@ -517,7 +522,7 @@
         body.set('reserved_id', String(reservation.id));
         body.set('reserved_token', reservation.token);
         body.set('render_certificate_number', reservation.number);
-        status.textContent = 'Сохраняем оформление сертификата…';
+        
         body.set('render_created_date', validityToday(root));
         body.set('render_validity_months', root.dataset.certValidityMonths || '12');
         const postLimit = Number(window.karpovkaCertificates.maxPostBytes) || 0;
@@ -535,24 +540,29 @@
           body.set('artwork_version', 'fallback');
           body.set('artwork_error', String(captureError.message || 'Не удалось подготовить изображение.').slice(0, 500));
         }
-        status.textContent = 'Отправляем заявку…';
+        
         const response = await fetch(window.karpovkaCertificates.url, { method: 'POST', body, credentials: 'same-origin' });
         let result;
         try { result = await response.json(); }
         catch (_) { throw new Error('Сервер не смог обработать заявку. Повторите отправку или свяжитесь с администратором.'); }
-        if (!result.success) throw new Error(result.data?.message || 'Не удалось отправить заявку. Попробуйте ещё раз.');
-        status.textContent = result.data.message;
+        if (!result.success) {
+          window.karpovkaForms?.showErrors(form,result.data?.fields||{});
+          throw new Error(result.data?.message || 'Не удалось отправить заявку. Попробуйте ещё раз.');
+        }
+        status.textContent = '';
         disabledState.forEach((wasDisabled, input) => { input.disabled = wasDisabled; });
         form.dataset.submitting = 'false';
         submittedSignature = signature();
         update();
-        status.focus();
+        window.karpovkaShowSubmissionSuccess?.(form);
       } catch (error) {
+        status.classList.add('is-error');
         disabledState?.forEach((wasDisabled, input) => { input.disabled = wasDisabled; });
         status.textContent = error instanceof TypeError ? 'Нет связи с сервером. Проверьте подключение и попробуйте ещё раз.' : error.message;
         button.disabled = false;
         button.textContent = original;
         form.dataset.submitting = 'false';
+        window.karpovkaForms?.sync(form);
         status.focus();
       }
     });

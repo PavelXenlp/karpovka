@@ -90,7 +90,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     if (form.dataset.submitting === '1') return;
-    if (!form.reportValidity()) return;
+    if (window.karpovkaForms ? !window.karpovkaForms.validate(form) : !form.reportValidity()) return;
     const range = form.querySelector('[data-booking-range]')?.karpovkaRange;
     if (range && !range.isComplete()) { message(form, 'Выберите дату выезда.', true); range.open(); return; }
     const values = new FormData(form);
@@ -101,7 +101,7 @@
     }
 
     // Форма выбора дат сначала получает контакт через уже существующее окно.
-    if (form.matches('[data-booking-form]') && !phoneField) {
+    if (form.matches('[data-booking-form]') && !form.querySelector('[name="name"]')) {
       const modalForm = document.getElementById('site-booking-form');
       const checkin = String(values.get('checkin') || '');
       const checkout = String(values.get('checkout') || '');
@@ -119,10 +119,9 @@
         if (!field) { field = document.createElement('input'); field.type = 'hidden'; field.name = name; modalForm.append(field); }
         field.value = value;
       };
-      ['checkin', 'checkout', 'guests', 'rooms_count', 'house'].forEach((name) => set(name, String(values.get(name) || '')));
+      ['checkin', 'checkout', 'guests', 'rooms_count', 'house','phone'].forEach((name) => set(name, String(values.get(name) || '')));
       const modalRange = modalForm.querySelector('[data-booking-range]')?.karpovkaRange;
       if (modalRange) modalRange.setRange(checkin, checkout);
-      else set('date', window.karpovkaBookingRangeMath.rangeText(checkin, checkout));
       const roomInputs = Array.from(form.querySelectorAll('[data-booking-room]'));
       const rooms = roomInputs.map((room) => ({adults: Number(room.querySelector('[data-booking-input="adults"]').value), children: Number(room.querySelector('[data-booking-input="children"]').value)}));
       modalForm.querySelector('[data-booking-guests]')?.karpovkaGuests?.setRooms(rooms);
@@ -135,8 +134,13 @@
     else if (type !== 'review' && form.querySelector('textarea')) type = 'contact';
     const explicitType = {'site-review':'review','faq-question':'question','feedback':'contact','accommodation-selection':'booking','house-booking':'booking','hero-booking':'booking','contacts-callback':'callback','callback-modal':'callback','booking-modal':'booking'}[form.dataset.formKey];
     if (explicitType) type = explicitType;
+    if (form.dataset.formKey === 'service-request') type = 'service';
     values.set('form_type', type);
     const context = formContext(form);
+    if (form.dataset.formKey === 'service-request') {
+      context.form_key = 'service-request';
+      context.request_subject = clean(values.get('message')) || clean(config.pageTitle);
+    }
     for (const [key, value] of Object.entries(context)) values.set(key, clean(value));
     values.set('action', 'karpovka_site_submission');
     values.set('nonce', config.nonce);
@@ -148,23 +152,27 @@
     form.dataset.submitting = '1';
     if (button) { button.disabled = true; button.textContent = 'Отправляем…'; }
     form.setAttribute('aria-busy', 'true');
-    message(form, 'Сохраняем данные…');
+    form.querySelector('[data-submission-message]')?.remove();
     try {
       const response = await fetch(config.url, {method: 'POST', body: values, credentials: 'same-origin'});
       const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.data?.message || 'Не удалось отправить форму. Повторите попытку.');
+      if (!response.ok || !result.success) {
+        window.karpovkaForms?.showErrors(form,result.data?.fields||{});
+        throw new Error(result.data?.message || 'Не удалось отправить форму. Повторите попытку.');
+      }
       form.reset();
       contexts.delete(form);
       pendingContext = null;
       delete form.dataset.requestToken;
       form.querySelectorAll('[data-site-rating]').forEach((group) => refreshRating(group));
-      message(form, result.data.message);
+      window.karpovkaShowSubmissionSuccess?.(form);
     } catch (error) {
       message(form, error instanceof SyntaxError || error instanceof TypeError ? 'Не удалось связаться с сервером. Данные сохранены в форме — попробуйте ещё раз.' : error.message, true);
     } finally {
       form.dataset.submitting = '0';
       form.removeAttribute('aria-busy');
       if (button) { button.disabled = false; button.textContent = label; }
+      window.karpovkaForms?.sync(form);
     }
   }, true);
 })();

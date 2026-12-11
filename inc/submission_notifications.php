@@ -41,7 +41,7 @@ function karpovka_notification_settings_page() {
     foreach (karpovka_notification_settings() as $option=>$label) {
         echo '<tr><th scope="row"><label for="'.esc_attr($option).'">'.esc_html($label).'</label></th><td>';
         echo '<input class="regular-text" type="email" id="'.esc_attr($option).'" name="'.esc_attr($option).'" value="'.esc_attr(get_option($option, '')).'" maxlength="254" autocomplete="email">';
-        echo '<p class="description">'.($option === 'karpovka_requests_email' ? 'Все заявки с сайта, включая бронирования, вопросы и подарочные сертификаты.' : 'Новые отзывы, оставленные через форму на сайте.').'</p>';
+        echo '<p class="description">'.($option === 'karpovka_requests_email' ? 'Все заявки с сайта, включая заявки на услуги (СПА, баня, активный отдых), бронирования, вопросы и подарочные сертификаты.' : 'Новые отзывы, оставленные через форму на сайте.').'</p>';
         echo '<p class="description">Один адрес. Пустое поле — сохранение только в админке.</p></td></tr>';
     }
     echo '</tbody></table>';

@@ -1,0 +1,21 @@
+const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const {chromium}=require('C:/Users/kosol/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{const root=path.resolve(__dirname,'..'),browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{
+ const page=await browser.newPage();await page.route('https://example.test/**',r=>r.fulfill({body:'<html></html>',contentType:'text/html'}));await page.goto('https://example.test/');
+ await page.evaluate(()=>{window.locks=0;window.__lockScroll=()=>window.locks++;window.__unlockScroll=()=>window.locks--;window.karpovkaSubmissions={url:'/ajax',nonce:'test',pageId:6,pageTitle:'СПА'};window.fetch=async(u,a)=>{window.payload=Object.fromEntries(a.body);return {ok:true,json:async()=>({success:true,data:{message:'Заявка сохранена'}})};};});
+ const html=fs.readFileSync(path.resolve(root,'../../../tmp/service-mail-fixture.html'),'utf8');await page.setContent(html);
+ const source=fs.readFileSync(root+'/assets/js/script.js','utf8'),start=source.lastIndexOf('(function()',source.indexOf('function getModal()')),end=source.indexOf('})();',start)+5;
+ await page.addScriptTag({content:source.slice(start,end)});await page.addScriptTag({path:root+'/assets/js/form-consent.js'});await page.addScriptTag({path:root+'/assets/js/site-submissions.js'});
+ await page.locator('#ask').click();const form=page.locator('#site-booking-form');assert.equal(await form.locator('[name=message]').inputValue(),'СПА');assert.equal(await form.locator('[name=house],[name=guests]').count(),0);assert(await form.locator('[type=submit]').isDisabled());
+ await page.evaluate(()=>{document.querySelector('#site-modal-booking').hidden=true;window.__unlockScroll();document.querySelector('.spa-prog-modal').hidden=false;window.__lockScroll();});
+ await page.locator('[data-spa-modal-book]').click();assert.equal(await form.locator('[name=message]').inputValue(),'СПА — Программа «Красивое тело»');assert.equal(await page.locator('.spa-prog-modal').isVisible(),false);assert.equal(await page.evaluate(()=>window.locks),1);
+ await form.locator('[name=name]').fill('Анна');await form.locator('[name=phone]').fill('+7 (999) 123 45 67');await form.locator('[name=date]').fill('2026-12-20');await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();await page.waitForFunction(()=>window.payload);
+ const sent=await page.evaluate(()=>window.payload);assert.equal(sent.form_type,'service');assert.equal(sent.form_key,'service-request');assert.equal(sent.consent_purpose,'service');assert.equal(sent.request_subject,'СПА — Программа «Красивое тело»');assert.equal(sent.date,'2026-12-20');
+ assert.equal(await page.locator('#service-request-bottom [name=message]').inputValue(),'');
+ await page.locator('.kp-success .btn').click();
+ await page.locator('#mail').click();const dialog=page.locator('.kp-mail-modal');assert(await dialog.isVisible());assert.equal(await page.evaluate(()=>window.locks),1);
+ const original=await page.locator('#mail').getAttribute('href');assert.equal(new URL(await dialog.locator('[data-mail-yandex]').getAttribute('href')).searchParams.get('mailto'),original);assert.equal(new URL(await dialog.locator('[data-mail-gmail]').getAttribute('href')).searchParams.get('url'),original);assert.equal(await dialog.locator('[data-mail-app]').getAttribute('href'),original);assert.equal(await dialog.locator('a[target]').count(),0);
+ await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);assert.equal(await page.evaluate(()=>window.locks),0);assert.equal(await page.evaluate(()=>document.activeElement.id),'mail');
+ await page.setViewportSize({width:375,height:667});await page.locator('#mail').click();const box=await dialog.locator('[role=dialog]').boundingBox();assert(box.x>=0&&box.x+box.width<=375);await dialog.locator('[data-mail-close]').last().click();assert.equal(await page.evaluate(()=>window.locks),0);
+ console.log('Service and mail chooser: OK (program context, consent, payload, empty bottom form, provider links, focus, scroll locks, mobile)');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

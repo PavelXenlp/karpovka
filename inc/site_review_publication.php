@@ -21,6 +21,11 @@ add_action('add_meta_boxes',function () {
     add_meta_box('site_review_publication','Где показывать отзыв',function ($post) {
         wp_nonce_field('karpovka_site_review_publication','site_review_publication_nonce');
         $selected=(array)get_post_meta($post->ID,'_site_review_pages',true);
+        $consent=get_post_meta($post->ID,'_site_consent',true);
+        if (is_array($consent) && ($consent['publication_consent'] ?? '')!=='1') {
+            echo '<p><strong>Посетитель не дал отдельного согласия на публикацию.</strong> Отзыв сохранён для рассмотрения, но его нельзя вывести на сайт.</p>';
+            return;
+        }
         echo '<p>После нажатия «Опубликовать» отзыв появится на странице <strong>всех отзывов</strong> и на отмеченных ниже страницах.</p>';
         foreach (karpovka_site_review_destinations() as $id=>$title) echo '<p><label><input type="checkbox" name="site_review_pages[]" value="'.(int)$id.'" '.checked(in_array($id,array_map('intval',$selected),true),true,false).'> '.esc_html($title).'</label></p>';
         echo '<p class="description">Ничего не выбрано — только все отзывы. В списке показаны страницы с включённой секцией отзывов. Черновики, отзывы на проверке и записи в корзине на сайте не показываются.</p>';
@@ -42,6 +47,8 @@ function karpovka_published_site_reviews($page_id) {
     $posts=get_posts(['post_type'=>'karpovka_site_review','post_status'=>'publish','numberposts'=>-1,'orderby'=>['date'=>'DESC','ID'=>'DESC']]);
     $items=[];
     foreach ($posts as $post) {
+        $consent=get_post_meta($post->ID,'_site_consent',true);
+        if (is_array($consent) && ($consent['publication_consent'] ?? '')!=='1') continue;
         $selected=array_map('intval',(array)get_post_meta($post->ID,'_site_review_pages',true));
         if (!$directory && !in_array((int)$page_id,$selected,true)) continue;
         $fields=get_post_meta($post->ID,'_site_fields',true);
@@ -58,3 +65,10 @@ function karpovka_published_site_reviews($page_id) {
     }
     return $items;
 }
+
+add_filter('wp_insert_post_data',function ($data,$postarr) {
+    if (($data['post_type'] ?? '')!=='karpovka_site_review' || ($data['post_status'] ?? '')!=='publish') return $data;
+    $consent=isset($postarr['ID']) ? get_post_meta($postarr['ID'],'_site_consent',true) : ($postarr['meta_input']['_site_consent'] ?? '');
+    if (is_array($consent) && ($consent['publication_consent'] ?? '')!=='1') $data['post_status']='pending';
+    return $data;
+},10,2);

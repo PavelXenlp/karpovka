@@ -21,7 +21,7 @@
     'message_label'       => 'Вопрос',
     'message_placeholder' => 'Расскажите, что хотите узнать...',
     'submit_text'         => 'Отправить вопрос',
-    'note'                => 'Нажимая кнопку, вы соглашаетесь с <a href="#">политикой конфиденциальности</a>',
+    'note'                => '',
     'topics'              => array(),
 );
 
@@ -82,10 +82,14 @@ if (!empty($d['bg_img'])) {
           </div>
         </div>
 
-        <button class="btn btn--gold f-form__submit" type="submit"><?php echo esc_html($d['submit_text']); ?></button>
+        <div class="f-form__row f-form__row--full"><div class="f-form__field f-form__consent">
+          <?php karpovka_form_consent('faq-question'); ?>
+        </div></div>
+        <button class="btn btn--gold f-form__submit" type="submit" disabled data-consent-submit><?php echo esc_html($d['submit_text']); ?></button>
+        <?php karpovka_form_policy_link(); ?>
       </form>
     </div>
 
-    <p class="f-form__note reveal is-visible"><?php echo wp_kses_post($d['note']); ?></p>
+    
   </div>
 </section>

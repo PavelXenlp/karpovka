@@ -9,18 +9,19 @@ function karpovka_request_directions() {
         'questions'=>'Вопросы','callback'=>'Обратный звонок','general'=>'Другие обращения'];
 }
 function karpovka_request_forms() {
-    return ['hero-booking'=>'Бронирование с главного экрана','house-booking'=>'Бронирование дома / номера',
+    return ['service-request'=>'Заявка на услуги','hero-booking'=>'Бронирование с главного экрана','house-booking'=>'Бронирование дома / номера',
         'accommodation-selection'=>'Подбор проживания','booking-modal'=>'Окно «Оставить заявку»',
         'callback-modal'=>'Окно «Обратный звонок»','contacts-callback'=>'Форма в контактах',
         'feedback'=>'Обратная связь','faq-question'=>'Вопрос из FAQ','certificate-builder'=>'Конструктор сертификата',
         'site-review'=>'Форма отзыва','other'=>'Другая форма'];
 }
 function karpovka_request_groups() {
-    return ['modal-booking'=>'Бронь из модального окна','booking'=>'Бронь домов и номеров',
+    return ['services'=>'Заявки на услуги','modal-booking'=>'Бронь из модального окна','booking'=>'Бронь домов и номеров',
         'callback'=>'Обратный звонок','questions'=>'Вопросы и обращения','certificates'=>'Сертификаты'];
 }
 function karpovka_request_group($type,$fields,$direction) {
     $form=$fields['form_key'] ?? '';
+    if ($type==='service' || $form==='service-request') return 'services';
     if ($type==='certificate' || $form==='certificate-builder') return 'certificates';
     if (in_array($form,['hero-booking','booking-modal'],true)) return 'modal-booking';
     if (in_array($form,['house-booking','accommodation-selection'],true)) return 'booking';

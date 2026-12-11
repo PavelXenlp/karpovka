@@ -222,7 +222,7 @@ function karpovka_events_page_migration_data() {
             'contacts' => [
                 [ 'href' => 'tel:+79850200203', 'text' => '+7 (985) 020-02-03' ],
                 [ 'href' => 'tel:+79127813933', 'text' => '+7 (912) 781-39-33' ],
-                [ 'href' => 'mailto:karpovka59@yandex.ru', 'text' => 'karpovka59@yandex.ru' ],
+                [ 'href' => 'mailto:karpovka59ru@yandex.ru', 'text' => 'karpovka59ru@yandex.ru' ],
             ],
             'name_label' => 'Ваше имя',
             'name_ph' => 'Как к вам обращаться',

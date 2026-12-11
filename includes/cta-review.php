@@ -96,9 +96,11 @@ if ( empty( $v ) ) return;
                         </div>
                     </div>
 
-                    <button class="btn btn--gold r-form__submit" type="submit"><?php echo $submit_text; ?></button>
+                    <?php karpovka_form_consent('site-review'); ?>
+<button class="btn btn--gold r-form__submit" type="submit" disabled data-consent-submit><?php echo $submit_text; ?></button>
+<?php karpovka_form_policy_link(); ?>
                     <?php if ( $priv_text || $priv_link ) : ?>
-                        <p class="r-form__note"><?php echo $priv_text; ?> <a href="<?php echo $priv_url; ?>"><?php echo $priv_link; ?></a></p>
+                        
                     <?php endif; ?>
                 </form>
 

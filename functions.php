@@ -12,6 +12,12 @@
 add_theme_support('post-thumbnails');
 add_theme_support('title-tag');
 require __DIR__ . '/inc/site_content_fixes.php';
+require_once __DIR__ . '/inc/mail_links.php';
+require_once __DIR__ . '/inc/form_consent.php';
+require_once __DIR__ . '/inc/client_updates.php';
+require_once __DIR__ . '/inc/privacy_policy.php';
+require_once __DIR__ . '/inc/service_requests.php';
+require_once __DIR__ . '/inc/contacts_corrections.php';
 require_once __DIR__ . '/inc/header_navigation.php';
 
 function mytheme_enqueue_styles()

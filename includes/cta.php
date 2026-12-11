@@ -1,4 +1,5 @@
 <?php
+if (function_exists('karpovka_service_page') && karpovka_service_page()) { include __DIR__.'/service-request.php'; return; }
 /**
  * Template: CTA Review Section + Callback & Booking Modals
  */

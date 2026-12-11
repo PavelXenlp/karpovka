@@ -31,6 +31,7 @@ if ( empty( $v ) ) return;
  $bg_image    = $v['bg_image'] ?? 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80';
 
 if ( empty( $title ) && empty( $desc ) && empty( $contacts ) ) return;
+if (!empty($feedback_modal_only)) { include __DIR__.'/cafe-event-modal.php'; return; }
 ?>
 
 <?php if ( is_page_template( [ 'gift-page.php', 'certificates.php' ] ) && 'contacts' !== $section_id ) : ?><span id="contacts" class="gift-contacts-anchor" aria-hidden="true"></span><?php endif; ?>
@@ -73,49 +74,7 @@ if ( empty( $title ) && empty( $desc ) && empty( $contacts ) ) return;
 
             <!-- Правая колонка — форма -->
             <div class="c-form-layout__form-wrap">
-                <form data-form-key="feedback" class="c-form" data-callback-form>
-                    <div class="c-form__row c-form__row--2col">
-                        <div class="c-form__field">
-                            <label for="cf-name"><?php echo $name_label; ?></label>
-                            <input type="text" id="cf-name" name="name" placeholder="<?php echo $name_ph; ?>" required>
-                        </div>
-                        <div class="c-form__field">
-                            <label for="cf-phone"><?php echo $phone_label; ?></label>
-                            <input type="tel" id="cf-phone" name="phone" placeholder="<?php echo $phone_ph; ?>" required>
-                        </div>
-                    </div>
-                    <div class="c-form__row">
-                        <div class="c-form__field">
-                            <label for="cf-email"><?php echo $email_label; ?><?php if ( $email_opt ) : ?> <span class="c-form__optional"><?php echo $email_opt; ?></span><?php endif; ?></label>
-                            <input type="email" id="cf-email" name="email" placeholder="<?php echo $email_ph; ?>">
-                        </div>
-                    </div>
-                    <?php if ( ! empty( $topic_opts ) ) : ?>
-                        <div class="c-form__row">
-                            <div class="c-form__field">
-                                <label for="cf-topic"><?php echo $topic_label; ?></label>
-                                <div class="c-form__select-wrap">
-                                    <select id="cf-topic" name="topic">
-                                        <?php foreach ( $topic_opts as $opt ) : ?>
-                                            <option value="<?php echo esc_attr( $opt['value'] ?? '' ); ?>"><?php echo esc_html( $opt['text'] ?? '' ); ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                    <svg class="c-form__select-arrow" width="14" height="8" viewBox="0 0 14 8" fill="none"><path d="M1 1.5L7 6.5L13 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endif; ?>
-                    <div class="c-form__row">
-                        <div class="c-form__field">
-                            <label for="cf-message"><?php echo $msg_label; ?></label>
-                            <textarea id="cf-message" name="message" placeholder="<?php echo $msg_ph; ?>" rows="4"></textarea>
-                        </div>
-                    </div>
-                    <button class="btn btn--gold c-form__submit" type="submit"><?php echo $submit_text; ?></button>
-                    <?php if ( $priv_text || $priv_link ) : ?>
-                        <p class="c-form__note reveal"><?php echo $priv_text; ?> <a href="<?php echo $priv_url; ?>"><?php echo $priv_link; ?></a></p>
-                    <?php endif; ?>
-                </form>
+                <?php $feedback_form_prefix='cf';include __DIR__.'/feedback-fields-form.php'; ?>
 
                 <div class="c-form__success" id="formSuccess">
                     <div class="c-form__success-icon">

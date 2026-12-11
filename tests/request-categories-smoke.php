@@ -24,6 +24,7 @@ function esc_attr($v){return esc_html($v);}
 function esc_url($v){return esc_html($v);}
 function admin_url($path){return 'https://example.test/wp-admin/'.$path;}
 function selected($a,$b,$echo=true){return $a===$b?'selected="selected"':'';}
+$hooks=[];$filters=[];
 require __DIR__.'/../inc/request_categories.php';
 foreach($hooks['init'] as $init)$init();
 foreach($taxonomies as [$types,$args])check(!$args['public']&&!$args['show_in_rest']&&$args['capabilities']['assign_terms']==='read'&&in_array('certificate_request',$types,true),'Taxonomy exposed or inaccessible');
@@ -54,7 +55,8 @@ foreach($filters['posts_where'] as $filter)$where=$filter($where,$query);
 check(str_contains($where,"post_type IN ('karpovka_request', 'certificate_request')")&&str_contains($where,"post_status = 'private'"),'Combined SQL lost requests/certificates/status');
 foreach([['booking','hero-booking','general','modal-booking'],['booking','house-booking','houses','booking'],['booking','accommodation-selection','accommodation','booking'],['question','faq-question','spa','questions'],['contact','feedback','cafe','questions'],['booking','booking-modal','events','modal-booking'],['booking','booking-modal','cafe','modal-booking'],['callback','contacts-callback','cafe','callback']] as [$type,$form,$direction,$group]) check(karpovka_request_group($type,['form_key'=>$form],$direction)===$group,'Same-purpose forms split: '.$form);
 foreach($hooks['admin_menu'] as $menu)$menu();check(count($submenus)===count(karpovka_request_groups()),'Missing or duplicate sidebar tabs');
-check(count($submenus)===5,'Sidebar overloaded');
+check(count($submenus)===6,'Missing service requests tab');
+check(karpovka_request_group('service',['form_key'=>'service-request'],'spa')==='services','Service request mixed with accommodation');
 foreach($submenus as $url=>[$parent,$label,$cap])check(str_starts_with($url,'edit.php?post_type=karpovka_request&request_group=')&&$cap==='read','Invalid submenu URL/rights');
 $_GET=['request_group'=>'modal-booking','karpovka_request_category'=>'events'];$events=new Query(['post_type'=>'karpovka_request','s'=>'Анна','paged'=>2]);foreach($hooks['pre_get_posts'] as $filter)$filter($events);
 check($events->get('tax_query')[0]['terms']==='modal-booking'&&$events->get('paged')===2&&$events->get('s')==='Анна'&&$events->get('post_type')==='karpovka_request','Sidebar/search/pagination damaged query');

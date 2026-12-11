@@ -1,20 +1,7 @@
 <?php if (!defined('ABSPATH')) exit; ?>
-<div class="site-modal__field booking-range" data-booking-range>
-  <label class="site-modal__label" for="bk-date"><?php echo $m_date_l ?? 'Желаемые даты'; ?></label>
-  <input class="site-modal__input" type="text" id="bk-date" name="date" placeholder="ДД.ММ.ГГ–ДД.ММ.ГГ" readonly data-range-display aria-expanded="false" aria-controls="booking-range-calendar" aria-label="Выбрать даты заезда и выезда">
-  <input type="hidden" name="checkin" data-range-start>
-  <input type="hidden" name="checkout" data-range-end>
-  <div class="booking-range__panel" id="booking-range-calendar" data-range-panel role="dialog" aria-label="Выбор дат" hidden>
-    <div class="booking-range__head">
-      <button type="button" data-range-prev aria-label="Предыдущий месяц">‹</button>
-      <strong data-range-month aria-live="polite"></strong>
-      <button type="button" data-range-next aria-label="Следующий месяц">›</button>
-    </div>
-    <p class="booking-range__hint" data-range-hint aria-live="polite">Выберите дату заезда</p>
-    <div class="booking-range__week" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
-    <div class="booking-range__days" data-range-grid role="group" aria-label="Дни месяца"></div>
-    <div class="booking-range__footer"><button type="button" data-range-clear>Очистить</button><button type="button" data-range-close>Готово</button></div>
-  </div>
+<div class="site-modal__row">
+  <div class="site-modal__field"><label class="site-modal__label" for="bk-checkin">Дата заезда</label><input class="site-modal__input" id="bk-checkin" name="checkin" type="date" min="<?php echo esc_attr(karpovka_form_today()); ?>"></div>
+  <div class="site-modal__field"><label class="site-modal__label" for="bk-checkout">Дата выезда</label><input class="site-modal__input" id="bk-checkout" name="checkout" type="date" min="<?php echo esc_attr(karpovka_form_tomorrow()); ?>"></div>
 </div>
 <div class="site-modal__field booking__field--guests" data-booking-guests>
   <label class="site-modal__label" id="modal-guests-label"><?php echo $m_guests_l ?? 'Количество гостей'; ?></label>

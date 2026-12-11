@@ -262,7 +262,7 @@
         body.set('show_validity', '1');
         // Настоящий номер записи получаем до снимка, чтобы PNG и заявка совпадали.
         if (!reservation || reservation.expires <= Date.now() / 1000) {
-          status.textContent = 'Присваиваем номер сертификата…';
+          
           const prepare = new FormData(form);
           for (const name of ['amount','design','text_layout','recipient','wish','name','phone','email','contact','consent','page_id','website','show_recipient','show_wish']) {
             const value = body.get(name); if (value !== null) prepare.set(name, value);
@@ -282,7 +282,7 @@
         body.set('reserved_id', String(reservation.id));
         body.set('reserved_token', reservation.token);
         body.set('render_certificate_number', reservation.number);
-        status.textContent = 'Сохраняем оформление сертификата…';
+        
         body.set('render_created_date', validityToday(root));
         body.set('render_validity_months', root.dataset.certValidityMonths || '12');
         const postLimit = Number(window.karpovkaCertificates.maxPostBytes) || 0;
@@ -300,7 +300,7 @@
           body.set('artwork_version', 'fallback');
           body.set('artwork_error', String(captureError.message || 'Не удалось подготовить изображение.').slice(0, 500));
         }
-        status.textContent = 'Отправляем заявку…';
+        
         const response = await fetch(window.karpovkaCertificates.url, { method: 'POST', body, credentials: 'same-origin' });
         let result;
         try { result = await response.json(); }

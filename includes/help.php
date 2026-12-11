@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__).'/inc/contacts_corrections.php';
+karpovka_correct_public_email(get_the_ID());
 /**
  * Секция: «Не нашли ответ?» (f-help)
  * Подключить: include get_template_directory() . '/includes/f-help.php';

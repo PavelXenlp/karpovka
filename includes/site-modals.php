@@ -27,11 +27,11 @@
           </div>
           <p class="site-modal__note">* Поля, отмеченные звёздочкой, обязательны для заполнения</p>
           <div class="site-modal__submit">
-            <button type="submit" class="btn btn--gold">Перезвоните мне</button>
+            <?php karpovka_form_consent('callback-modal'); ?>
+<button type="submit" disabled data-consent-submit class="btn btn--gold">Перезвоните мне</button>
+<?php karpovka_form_policy_link(); ?>
           </div>
-          <p class="site-modal__consent">
-            Нажимая кнопку, вы соглашаетесь с <a href="<?php echo esc_url(karpovka_privacy_url()); ?>">политикой конфиденциальности</a>
-          </p>
+          
         </form>
       </div>
       <div class="site-modal__success" id="callback-success">
@@ -57,34 +57,7 @@
         <p class="site-modal__badge">Заявка</p>
         <h3 class="site-modal__title">Оставить заявку</h3>
         <p class="site-modal__subtitle">Заполните форму и мы свяжемся с вами в ближайшее время для подбора оптимального варианта</p>
-        <form data-form-key="booking-modal" class="site-modal__form" id="site-booking-form" novalidate>
-          <div class="site-modal__row">
-            <div class="site-modal__field">
-              <label class="site-modal__label" for="bk-name">Имя *</label>
-              <input class="site-modal__input" type="text" id="bk-name" name="name" placeholder="Ваше имя" required>
-            </div>
-            <div class="site-modal__field">
-              <label class="site-modal__label" for="bk-phone">Телефон *</label>
-              <input class="site-modal__input" type="tel" id="bk-phone" name="phone" placeholder="+7 (___) ___-__-__" required>
-            </div>
-          </div>
-          <div class="site-modal__field">
-            <label class="site-modal__label" for="bk-email">E-mail</label>
-            <input class="site-modal__input" type="email" id="bk-email" name="email" placeholder="email@example.com">
-          </div>
-          <?php include __DIR__ . '/booking-options.php'; ?>
-                    <div class="site-modal__field">
-            <label class="site-modal__label" for="bk-msg">Комментарий</label>
-            <textarea class="site-modal__textarea" id="bk-msg" name="message" placeholder="Пожелания, вопросы, предпочтения..."></textarea>
-          </div>
-          <p class="site-modal__note">* Поля, отмеченные звёздочкой, обязательны для заполнения</p>
-          <div class="site-modal__submit">
-            <button type="submit" class="btn btn--gold" style="width:100%;">Отправить заявку</button>
-          </div>
-          <p class="site-modal__consent">
-            Нажимая кнопку, вы соглашаетесь с <a href="<?php echo esc_url(karpovka_privacy_url()); ?>">политикой конфиденциальности</a>
-          </p>
-        </form>
+        <?php $booking_form_settings=[]; include __DIR__.'/booking-form.php'; ?>
       </div>
       <div class="site-modal__success" id="booking-success">
         <div class="site-modal__success-icon">

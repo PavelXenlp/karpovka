@@ -2356,7 +2356,7 @@ body.admin-bar .nav {
 }
 
 .map-modal__eyebrow { margin: 0 0 12px; color: var(--gold); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
-.map-modal__link { display: inline-flex; justify-content: space-between; gap: 32px; min-width: 180px; margin-top: 6px; }
+.map-modal__link { display: inline-flex; justify-content: center; gap: 32px; min-width: 180px; margin-top: 6px; }
 .map-modal [hidden] { display: none !important; }
 @media (max-width: 480px) { .map-modal__link { width: 100%; } }
 
@@ -18577,4 +18577,9 @@ body.is-modal-open {
     color: #c6a364;
     font-style: normal;
     font-weight: 600;
+}
+
+.kp-form-policy a {
+  display: flex;
+  justify-content: center;
 }

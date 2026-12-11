@@ -16,6 +16,7 @@ function wp_is_post_revision($id){return false;}
 function current_user_can($cap){return $GLOBALS['admin']??true;}
 function absint($value){return abs((int)$value);}
 function check($value,$message){if(!$value)throw new RuntimeException($message);}
+require __DIR__.'/consent-test-stubs.php';
 require __DIR__.'/../inc/site_review_publication.php';
 foreach([10,20,30,40] as $id)$posts[]=(object)['ID'=>$id,'post_type'=>'page','post_status'=>'publish','post_title'=>'Page '.$id];
 foreach([100=>'publish',101=>'pending',102=>'publish'] as $id=>$status){
@@ -34,4 +35,10 @@ check($meta[100]['_site_review_pages']===[20],'Hidden or invalid page accepted')
 $_POST=['site_review_publication_nonce'=>'valid'];foreach($hooks['save_post_karpovka_site_review'] as $save)$save(100);
 check($meta[100]['_site_review_pages']===[],'Clearing selection failed');
 $posts[array_key_last($posts)]->post_status='draft';check(count(karpovka_published_site_reviews(10))===1,'Unpublishing does not hide review');
+$meta[100]['_site_consent']=['publication_consent'=>'0'];
+check(karpovka_published_site_reviews(10)===[],'Review without optional publication consent exposed');
+$filter=$GLOBALS['filters']['wp_insert_post_data'][0];
+check($filter(['post_type'=>'karpovka_site_review','post_status'=>'publish'],['ID'=>100])['post_status']==='pending','Admin publish bypassed consent');
+$meta[100]['_site_consent']['publication_consent']='1';
+check(count(karpovka_published_site_reviews(10))===1,'Consented review not public');
 echo "Review publication: OK (all reviews default, selected pages, pending/draft exclusion, editor text, hidden sections, no contact exposure)\n";

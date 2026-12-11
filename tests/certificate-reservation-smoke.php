@@ -32,7 +32,7 @@ function add_option($key,$value,...$args){if(isset($GLOBALS['options'][$key]))re
 function delete_option($key){unset($GLOBALS['options'][$key]);}
 function wp_generate_password(...$args){return bin2hex(random_bytes(24));}
 function get_permalink($id){return 'https://example.test/certificates/';}
-class WP_Error{function __construct(public $code,public $message){}function get_error_message(){return $this->message;}}
+class WP_Error{function __construct(public $code,public $message,public $data=[]){}function get_error_message(){return $this->message;} function get_error_data(){return $this->data;}}
 function is_wp_error($value){return $value instanceof WP_Error;}
 class Reply extends Exception{function __construct(public $ok,public $data){}}
 function wp_send_json_error($data,$status=200){throw new Reply(false,$data);}
@@ -46,6 +46,7 @@ function wp_normalize_path($value){return str_replace('\\','/',$value);}
 function trailingslashit($value){return rtrim($value,'/').'/';}
 function wp_mail(...$args){$GLOBALS['mails'][]=$args;return true;}
 function check($condition,$message){if(!$condition)throw new RuntimeException($message);}
+require __DIR__.'/consent-test-stubs.php';
 require __DIR__.'/../inc/certificate_builder.php';
 function send_order($data,$file=null){$_POST=$data;$_FILES=$file?['certificate_artwork'=>$file]:[];try{karpovka_certificate_order();}catch(Reply $reply){return $reply;}throw new Exception('No response');}
 $valid=['page_id'=>'1','design'=>'pine','amount'=>'5000','phone'=>'+79991234567','name'=>'Анна','consent'=>'1','contact'=>'phone','text_layout'=>'center','show_validity'=>'0'];

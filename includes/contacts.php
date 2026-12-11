@@ -26,10 +26,10 @@
             </div>
             <a
               class="contact-item contact-item--link"
-              href="mailto:karpovka59@yandex.ru"
+              href="mailto:karpovka59ru@yandex.ru"
             >
               <div class="contact-item__label">Email</div>
-              <div class="contact-item__value">karpovka59@yandex.ru</div>
+              <div class="contact-item__value">karpovka59ru@yandex.ru</div>
             </a>
             <!-- <div class="contact-item">
                 <div class="contact-item__label">Расстояние</div>
@@ -58,7 +58,9 @@
                 required
               />
             </div>
-            <button class="btn btn--gold" type="submit">Перезвоните мне</button>
+            <?php karpovka_form_consent('contacts-callback'); ?>
+<button class="btn btn--gold" type="submit" disabled data-consent-submit>Перезвоните мне</button>
+<?php karpovka_form_policy_link(); ?>
           </form>
         </div>
 

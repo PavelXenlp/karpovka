@@ -30,7 +30,7 @@ function set_transient(...$args) { $GLOBALS['rate']=true; }
 $GLOBALS['notification_options']=['karpovka_requests_email'=>'admin@example.test','admin_email'=>'fallback@example.test'];
 function get_option($key,$default=false) { return $GLOBALS['notification_options'][$key]??$default; }
 function wp_insert_post($post,$error) { if(!empty($GLOBALS['fail_save']))return new WP_Error('save','Failed'); $GLOBALS['saved'][]=$post; foreach($post['meta_input']??[] as $key=>$value)$GLOBALS['request_meta'][$key]=$value; return 12; }
-class WP_Error { function __construct(public $code, public $message) {} function get_error_message() { return $this->message; } }
+class WP_Error { function __construct(public $code, public $message,public $data=[]) {} function get_error_message() { return $this->message; } function get_error_data(){return $this->data;} }
 function is_wp_error($v) { return $v instanceof WP_Error; }
 function wp_get_image_mime($path) { $info=@getimagesize($path); return $info['mime']??false; }
 function wp_getimagesize($path) { return @getimagesize($path); }
@@ -48,6 +48,7 @@ function wp_update_post($post) { $last=count($GLOBALS['saved'])-1; foreach($post
 class AjaxResult extends Exception { public $success; public $payload; function __construct($ok,$data) { $this->success=$ok; $this->payload=$data; } }
 function wp_send_json_error($data,$status=200) { throw new AjaxResult(false,$data); }
 function wp_send_json_success($data) { throw new AjaxResult(true,$data); }
+require __DIR__.'/consent-test-stubs.php';
 require __DIR__.'/../inc/certificate_builder.php';
 if (karpovka_certificate_defaults()['designs'] !== '') throw new Exception('Certificate backgrounds must come from the editor');
 $many=[];for($i=1;$i<=24;$i++)$many[]='design-'.$i.' | | | https://example.test/'.$i.'.jpg';

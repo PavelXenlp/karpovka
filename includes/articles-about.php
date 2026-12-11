@@ -108,36 +108,7 @@ if ( empty( $text_raw ) && empty( $title ) ) return;
                     <p class="site-modal__subtitle"><?php echo $m_subtitle; ?></p>
                 <?php endif; ?>
 
-                <form data-form-key="booking-modal" class="site-modal__form" id="site-booking-form" novalidate>
-                    <div class="site-modal__row">
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-name"><?php echo $m_name_l; ?></label>
-                            <input class="site-modal__input" type="text" id="bk-name" name="name" placeholder="<?php echo $m_name_ph; ?>" required>
-                        </div>
-                        <div class="site-modal__field">
-                            <label class="site-modal__label" for="bk-phone"><?php echo $m_phone_l; ?></label>
-                            <input class="site-modal__input" type="tel" id="bk-phone" name="phone" placeholder="<?php echo $m_phone_ph; ?>" required>
-                        </div>
-                    </div>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-email"><?php echo $m_email_l; ?></label>
-                        <input class="site-modal__input" type="email" id="bk-email" name="email" placeholder="<?php echo $m_email_ph; ?>">
-                    </div>
-                    <?php include __DIR__ . '/booking-options.php'; ?>
-                    <div class="site-modal__field">
-                        <label class="site-modal__label" for="bk-msg"><?php echo $m_msg_l; ?></label>
-                        <textarea class="site-modal__textarea" id="bk-msg" name="message" placeholder="<?php echo $m_msg_ph; ?>"></textarea>
-                    </div>
-                    <?php if ( $m_req_note ) : ?>
-                        <p class="site-modal__note"><?php echo $m_req_note; ?></p>
-                    <?php endif; ?>
-                    <div class="site-modal__submit">
-                        <button type="submit" class="btn btn--gold" style="width:100%;"><?php echo $m_submit; ?></button>
-                    </div>
-                    <?php if ( $m_consent || $m_consent_lnk ) : ?>
-                        <p class="site-modal__consent"><?php echo $m_consent; ?> <a href="<?php echo $m_consent_url; ?>"><?php echo $m_consent_lnk; ?></a></p>
-                    <?php endif; ?>
-                </form>
+                <?php $booking_form_settings=$v; include __DIR__.'/booking-form.php'; ?>
             </div>
 
             <div class="site-modal__success" id="booking-success">

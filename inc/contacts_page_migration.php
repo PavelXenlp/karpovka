@@ -34,7 +34,7 @@ function karpovka_contacts_page_migration_data() {
                 [ 'label' => '+7 (985) 020-02-03', 'href' => 'tel:+79850200203' ],
                 [ 'label' => '+7 (912) 781-39-33', 'href' => 'tel:+79127813933' ],
             ],
-            'email' => 'karpovka59@yandex.ru',
+            'email' => 'karpovka59ru@yandex.ru',
             'form_title' => 'Остались вопросы?',
             'form_sub' => 'Оставьте контакты — перезвоним и поможем с бронированием.',
             'form_btn' => 'Перезвоните мне',
@@ -51,7 +51,7 @@ function karpovka_contacts_page_migration_data() {
                 'title' => 'На автомобиле',
                 'subtitle' => 'Основной и самый удобный способ',
                 'lead' => 'Ехать по трассе Р-342 в направлении Ильинского / Кунгура. Дорога асфальтирована на всём протяжении до поворота на Карповку.',
-                'tag' => 'Навигатор находит парк-отель по названию',
+                'tag' => 'Построить маршрут',
                 'list' => [
                     [ 'text' => 'Выехать на трассу <strong>Р-342</strong> в Кунгурском направлении' ],
                     [ 'text' => 'Проехать через посёлок Ильинский' ],
@@ -98,13 +98,13 @@ function karpovka_contacts_page_migration_data() {
                         [ 'key' => 'Название', 'value' => 'Парк-отель «Карповка»', 'is_accent' => 0, 'is_sub' => 0 ],
                         [ 'key' => 'Адрес', 'value' => 'Пермский край, Карагайский район, д. Карповка', 'is_accent' => 0, 'is_sub' => 0 ],
                         [ 'key' => 'Телефон', 'value' => '<a href="tel:+79850200203">+7 (985) 020-02-03</a><br><a href="tel:+79127813933">+7 (912) 781-39-33</a>', 'is_accent' => 0, 'is_sub' => 0 ],
-                        [ 'key' => 'Email', 'value' => '<a href="mailto:karpovka59@yandex.ru">karpovka59@yandex.ru</a>', 'is_accent' => 0, 'is_sub' => 0 ],
+                        [ 'key' => 'Email', 'value' => '<a href="mailto:karpovka59ru@yandex.ru">karpovka59ru@yandex.ru</a>', 'is_accent' => 0, 'is_sub' => 0 ],
                     ],
                 ],
                 [
                     'group_title' => 'Режим работы',
                     'rows' => [
-                        [ 'key' => 'Администратор', 'value' => 'Кругосуточно', 'is_accent' => 1, 'is_sub' => 0 ],
+                        [ 'key' => 'Администратор', 'value' => 'Круглосуточно', 'is_accent' => 1, 'is_sub' => 0 ],
                         [ 'key' => 'SPA-центр', 'value' => 'Ежедневно 09:00 – 22:00', 'is_accent' => 0, 'is_sub' => 0 ],
                         [ 'key' => 'Кафе', 'value' => 'ПН–ЧТ 08:00 – 20:30', 'is_accent' => 0, 'is_sub' => 0 ],
                         [ 'key' => '', 'value' => 'ПТ–СБ 08:00 – 21:30', 'is_accent' => 0, 'is_sub' => 1 ],
@@ -120,7 +120,7 @@ function karpovka_contacts_page_migration_data() {
             'contacts' => [
                 [ 'href' => 'tel:+79850200203', 'text' => '+7 (985) 020-02-03' ],
                 [ 'href' => 'tel:+79127813933', 'text' => '+7 (912) 781-39-33' ],
-                [ 'href' => 'mailto:karpovka59@yandex.ru', 'text' => 'karpovka59@yandex.ru' ],
+                [ 'href' => 'mailto:karpovka59ru@yandex.ru', 'text' => 'karpovka59ru@yandex.ru' ],
             ],
             'name_label' => 'Ваше имя',
             'name_ph' => 'Как к вам обращаться',

@@ -2,6 +2,7 @@
 if (!defined('ABSPATH')) exit;
 require_once __DIR__.'/certificate_artwork.php';
 require_once __DIR__.'/submission_notifications.php';
+require_once __DIR__.'/form_consent.php';
 
 function karpovka_certificate_defaults() {
     return [
@@ -154,6 +155,8 @@ function karpovka_validate_certificate_background($file) {
 function karpovka_certificate_order() {
     if (!check_ajax_referer('karpovka_certificate_order', 'nonce', false)) wp_send_json_error(['message'=>'Обновите страницу и попробуйте ещё раз.'], 403);
     $raw = wp_unslash($_POST);
+    $consent_check=karpovka_validate_form_consent($raw,'certificate');
+    if (is_wp_error($consent_check)) wp_send_json_error(array_merge(['message'=>$consent_check->get_error_message()],(array)$consent_check->get_error_data()),400);
     $page_id = absint($raw['page_id'] ?? 0);
     if (get_page_template_slug($page_id) !== 'gift-page.php' || get_post_status($page_id) !== 'publish') wp_send_json_error(['message'=>'Страница сертификатов недоступна.'], 400);
     $v = karpovka_certificate_settings($page_id);
@@ -161,10 +164,17 @@ function karpovka_certificate_order() {
     $get = static function ($key) use ($raw) { return isset($raw[$key]) && is_scalar($raw[$key]) ? sanitize_text_field($raw[$key]) : ''; };
     $design = $get('design'); $amount_raw = $get('amount'); $amount = (int)$amount_raw;
     $phone = preg_replace('/\D/', '', $get('phone'));
+    if (strlen($phone)===11 && $phone[0]==='8') $phone='7'.substr($phone,1);
     $email = sanitize_email($get('email'));
     $contact = $get('contact');
     $layout = $get('text_layout') ?: 'center';
     $layout_names = ['center'=>'Номинал по центру', 'personal'=>'Личное поздравление', 'greeting'=>'Готовое пожелание'];
+    $field_errors=[];
+    if (mb_strlen($get('name'))<2 || mb_strlen($get('name'))>100) $field_errors['name']='Укажите имя от 2 до 100 символов.';
+    if (!preg_match('/^7\d{10}$/D',$phone)) $field_errors['phone']='Введите телефон полностью: +7 (000) 000 00 00.';
+    if (($get('email')!=='' && !is_email($get('email'))) || ($contact==='email' && !is_email($email))) $field_errors['email']='Укажите корректный адрес электронной почты.';
+    if (!preg_match('/^\d+$/D',$amount_raw) || $amount<(int)$v['min_amount'] || $amount>(int)$v['max_amount']) $field_errors['amount']='Укажите сумму в допустимом диапазоне.';
+    if ($field_errors) wp_send_json_error(['message'=>reset($field_errors),'fields'=>$field_errors],400);
     if (!isset($layout_names[$layout])) wp_send_json_error(['message'=>'Выберите оформление текста сертификата.'], 400);
     $options = [];
     foreach (['recipient','wish','validity'] as $option) {
@@ -255,7 +265,7 @@ function karpovka_certificate_order() {
         'post_type'=>'certificate_request', 'post_status'=>'private',
         'post_title'=>'Сертификат — '.$get('name').' — '.number_format($amount, 0, '.', ' ').' ₽', 'post_content'=>$text,
         'meta_input'=>['_site_source'=>get_permalink($page_id),'_site_page_id'=>$page_id,'_site_form_type'=>'Сертификат',
-            '_certificate_validity_snapshot'=>$validity,
+            '_certificate_validity_snapshot'=>$validity,'_site_consent'=>karpovka_consent_snapshot('certificate'),
             '_certificate_order_rows'=>$rows,
             '_certificate_artwork_status'=>$artwork ? 'saved' : ($get('artwork_version') === 'fallback' ? 'failed' : 'legacy'),
             '_certificate_artwork_error'=>$get('artwork_version') === 'fallback' ? mb_substr($get('artwork_error'), 0, 500) : '',

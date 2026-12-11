@@ -5,6 +5,7 @@ $highlights = karpovka_home_highlights_data(get_the_ID());
 $highlight_modals = [];
 ?>
 <style id="home-highlights-equal-height">
+[id^="home-highlight-"] .fishing-modal__photo { display:block;width:100%;height:auto;max-height:none;aspect-ratio:auto;object-fit:contain; }
 #home-promotions.home-highlights { display:grid;grid-auto-rows:1fr;align-items:stretch; border-top: 50px solid #17493c;}
 #home-promotions .home-highlights__panel { display:grid;align-self:stretch;min-height:0; }
 #home-promotions .home-highlights__slides { display:grid;align-items:stretch;min-width:0; }

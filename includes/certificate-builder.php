@@ -69,8 +69,10 @@ if (!$privacy) $privacy = home_url('/confidentiality/');
      <label class="certificate-field">Как удобнее связаться?<select name="contact" data-cert-select data-select-label="Способ связи"><option value="phone">По телефону</option><option value="email">По электронной почте</option></select></label>
      <label class="certificate-field">Электронная почта<input type="email" name="email" autocomplete="email" maxlength="180" placeholder="mail@example.ru"></label>
      <label class="certificate-builder__trap" aria-hidden="true">Сайт<input name="website" tabindex="-1" autocomplete="off"></label>
-     <label class="certificate-builder__consent"><input type="checkbox" name="consent" value="1" required><span>Я согласен с <a href="<?php echo esc_url($privacy); ?>" target="_blank" rel="noopener">политикой обработки персональных данных</a> и даю согласие на обработку данных для оформления заявки.</span></label>
-     <button class="btn btn--gold" type="submit"><?php echo esc_html($v['button']); ?></button>
+     
+     <?php karpovka_form_consent('certificate-builder'); ?>
+<button class="btn btn--gold" type="submit" disabled data-consent-submit><?php echo esc_html($v['button']); ?></button>
+<?php karpovka_form_policy_link(); ?>
      <p class="certificate-builder__hint"><?php echo wp_kses_post($v['note']); ?></p>
      <p class="certificate-builder__status" role="status" aria-live="polite" tabindex="-1" data-cert-status></p>
     </fieldset>

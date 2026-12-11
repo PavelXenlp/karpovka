@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__).'/inc/contacts_corrections.php';
+karpovka_contacts_corrections_20261210(get_the_ID());
  $v = get_post_meta( get_the_ID(), 'requisites_section', true );
 
 if ( empty( $v ) || empty( $v['groups'] ) ) return;
@@ -7,7 +9,26 @@ if ( empty( $v ) || empty( $v['groups'] ) ) return;
  $title      = esc_html( $v['title'] ?? '' );
  $section_id = esc_attr( $v['section_id'] ?? 'requisites' );
  $groups     = $v['groups'];
+foreach ($groups as &$legal_group) {
+    if (trim($legal_group['group_title'] ?? '')!=='Организация') continue;
+    foreach (['legal_name'=>'Юридическое наименование','inn'=>'ИНН','ogrn'=>'ОГРН'] as $legal_key=>$legal_label) {
+        if (trim($v[$legal_key] ?? '')==='') continue;
+        $found=false;
+        foreach (($legal_group['rows'] ?? []) as $existing_index=>$existing_row) if (trim($existing_row['key'] ?? '')===$legal_label) {
+            $legal_group['rows'][$existing_index]['value']=esc_html($v[$legal_key]);
+            $found=true;
+        }
+        if (!$found) $legal_group['rows'][]=['key'=>$legal_label,'value'=>esc_html($v[$legal_key]),'is_accent'=>0,'is_sub'=>0];
+    }
+    break;
+}
+unset($legal_group);
 ?>
+<style>
+.c-requisites .c-req-row__val { grid-column:2;min-width:0;overflow-wrap:anywhere; }
+.c-requisites .c-req-row__key { min-width:0;white-space:normal; }
+@media(max-width:600px) { .c-requisites .c-req-row { grid-template-columns:minmax(90px,32%) minmax(0,1fr);gap:12px; } }
+</style>
 
 <section class="c-requisites" id="<?php echo $section_id; ?>">
     <div class="container">

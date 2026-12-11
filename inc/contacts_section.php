@@ -183,7 +183,7 @@ function karpovka_initialize_home_contacts( $post_id ) {
                 [ 'label' => '+7 (985) 020-02-03', 'href' => 'tel:+79850200203' ],
                 [ 'label' => '+7 (912) 781-39-33', 'href' => 'tel:+79127813933' ],
             ],
-            'email'      => 'karpovka59@yandex.ru',
+            'email'      => 'karpovka59ru@yandex.ru',
             'form_title' => 'Остались вопросы?',
             'form_sub'   => 'Оставьте контакты — перезвоним и поможем с бронированием.',
             'form_btn'   => 'Перезвоните мне',

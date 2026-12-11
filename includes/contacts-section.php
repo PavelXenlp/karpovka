@@ -3,6 +3,8 @@
  * Template: Contacts Section
  */
  karpovka_initialize_home_contacts( get_the_ID() );
+require_once dirname(__DIR__).'/inc/contacts_corrections.php';
+karpovka_contacts_corrections_20261210(get_the_ID());
  $v = get_post_meta( get_the_ID(), 'contacts_section', true ) ?: [];
 
  $eyebrow    = $v['eyebrow']    ?? '';
@@ -77,7 +79,9 @@ if ( empty( $eyebrow ) && empty( $title ) && empty( $address ) ) return;
           <input type="text" name="name" placeholder="Ваше имя" aria-label="Ваше имя" required />
           <input type="tel" name="phone" placeholder="Ваш телефон" aria-label="Ваш телефон" required />
         </div>
-        <button class="btn btn--gold" type="submit"><?php echo esc_html( $form_btn ?: 'Перезвоните мне' ); ?></button>
+        <?php karpovka_form_consent('contacts-callback'); ?>
+<button class="btn btn--gold" type="submit" disabled data-consent-submit><?php echo esc_html( $form_btn ?: 'Перезвоните мне' ); ?></button>
+<?php karpovka_form_policy_link(); ?>
       </form>
     </div>
 

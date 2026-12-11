@@ -8,6 +8,7 @@
  $title      = $v['title']      ?? '';
  $subtitle   = $v['subtitle']   ?? '';
  $section_id = $v['section_id'] ?? 'directions';
+if(get_page_template_slug(get_the_ID())==='contacts.php')$section_id='directions';
  $side_image = $v['side_image'] ?? '';
  $primary    = $v['primary']    ?? [];
  $steps      = $v['steps']      ?? [];
@@ -69,7 +70,7 @@ if ( empty( $eyebrow ) && empty( $title ) && empty( $primary['title'] ?? '' ) ) 
             </ol>
             <?php endif; ?>
             <?php if ( ! empty( $primary['tag'] ) ) : ?>
-            <div class="c-dir-step__tag"><?php echo esc_html( $primary['tag'] ); ?></div>
+            <a class="c-dir-step__tag" style="padding:12px 18px;font-size:14px" href="<?php echo esc_url(karpovka_route_url()); ?>"><?php echo esc_html( trim($primary['tag'])==='Навигатор находит парк-отель по названию' ? 'Построить маршрут' : $primary['tag'] ); ?></a>
             <?php endif; ?>
           </div>
         </div>

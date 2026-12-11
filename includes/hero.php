@@ -41,6 +41,15 @@ if ( empty( $v ) ) return;
 ?>
 
 <style>
+.hero > .hero__content{width:100%;min-width:0}
+@media(max-width:1024px){
+ .hero > .hero__content{grid-template-columns:minmax(0,1fr)}
+ .hero .hero__text,.hero #block-search,.hero .tl-container{min-width:0;max-width:100%}
+}
+@media(max-width:600px){
+ .hero .hero__text,.hero #block-search{width:100%}
+ .hero .hero__actions .btn{width:100%}
+}
 .hero > .hero__bottom-gradient { position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(to bottom,transparent,#103b32);pointer-events:none;z-index:1; }
 @media(max-width:767px) { .hero > .hero__bottom-gradient { height:60px; } }
 
@@ -124,29 +133,6 @@ if ( empty( $v ) ) return;
 </div>
     </div>
 
-    <style>
-#block-search,
-#block-search * {
-  box-sizing: border-box;
-}
-
-#block-search {
-  background: rgba(10, 40, 34, 0.4);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(200, 164, 108, 0.22);
-}
-
-.tl-container {
-  padding: 0 26px;
-}
-</style>
-<!-- start TL Search form script -->
-<div id="block-search">
-  <div id="tl-search-form" class="tl-container">
-    <noindex><a href="https://www.travelline.ru/products/tl-hotel/" rel="nofollow" target="_blank">TravelLine</a></noindex>
-  </div>
-</div>
-<!-- end TL Search form script -->
 </section>
 
 <?php if ( $m_title && karpovka_claim_modal('booking') ) : ?>
@@ -163,9 +149,7 @@ if ( empty( $v ) ) return;
                 <?php if ( $m_subtitle ) : ?>
                     <p class="site-modal__subtitle"><?php echo $m_subtitle; ?></p>
                 <?php endif; ?>
-                
-                
-
+                <?php $booking_form_settings=$v; include __DIR__.'/booking-form.php'; ?>
             </div>
             <div class="site-modal__success" id="booking-success">
                 <div class="site-modal__success-icon">

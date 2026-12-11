@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/inc/form_consent.php';
 get_header();
 
 $house_id = get_the_ID();
@@ -21,7 +22,7 @@ $related = get_posts( [
 ?>
 
 <main class="house-page">
-    <section class="house-hero">
+    <section class="house-hero" id="house-hero">
         <div class="house-hero__media">
             <?php if ( $hero_image ) : ?><img src="<?php echo esc_url( $hero_image ); ?>" alt="<?php echo esc_attr( $card['img_alt'] ?: $title ); ?>" fetchpriority="high"><?php endif; ?>
         </div>
@@ -52,8 +53,8 @@ $related = get_posts( [
                     <?php if ( $card['price_2027'] ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                 </div>
                 <div class="house-booking__dates">
-                    <div class="house-booking__field"><label for="house-checkin">Заезд</label><input id="house-checkin" name="checkin" type="date" required></div>
-                    <div class="house-booking__field"><label for="house-checkout">Выезд</label><input id="house-checkout" name="checkout" type="date" required></div>
+                    <div class="house-booking__field"><label for="house-checkin">Заезд</label><input id="house-checkin" name="checkin" type="date" min="<?php echo esc_attr(karpovka_form_today()); ?>" required></div>
+                    <div class="house-booking__field"><label for="house-checkout">Выезд</label><input id="house-checkout" name="checkout" type="date" min="<?php echo esc_attr(karpovka_form_tomorrow()); ?>" required></div>
                 </div>
                 <div class="house-booking__field booking__field--guests" data-booking-guests>
                     <label id="house-guests-label">Гости</label>
@@ -69,7 +70,9 @@ $related = get_posts( [
                 </div>
                 <div class="house-booking__field"><label for="house-phone">Телефон</label><input id="house-phone" name="phone" type="tel" placeholder="+7 (___) ___-__-__" data-phone-mask required></div>
                 <?php if ( $guest_limit ) : ?><p class="house-booking__hint">Объект рассчитан максимум на <?php echo (int) $guest_limit; ?> гостей.</p><?php endif; ?>
-                <button class="btn btn--gold house-booking__submit" type="submit">Проверить даты</button>
+                <?php karpovka_form_consent('house-booking'); ?>
+<button class="btn btn--gold house-booking__submit" type="submit" disabled data-consent-submit>Проверить даты</button>
+<?php karpovka_form_policy_link(); ?>
                 <p class="house-booking__note">Подтверждение бронирования после звонка администратора.</p>
             </form>
         </div>
@@ -88,7 +91,7 @@ $related = get_posts( [
                 <?php if ( $card['price'] ) : ?><p class="house-rate__price"><span><?php echo esc_html( $card['price_prefix'] ); ?></span> <?php echo esc_html( $card['price'] ); ?> <small><?php echo esc_html( $card['price_suffix'] ); ?></small></p><?php endif; ?>
                 <?php if ( $card['price_2027'] ) : ?><p class="house-future-price">*Цена с 01.01.2027 — <b><?php echo esc_html( $card['price_2027'] ); ?></b></p><?php endif; ?>
                 <?php if ( $card['details_pricenote'] ) : ?><p><?php echo esc_html( $card['details_pricenote'] ); ?></p><?php endif; ?>
-                <a class="btn btn--gold" href="#house-booking-bottom">Оставить заявку</a>
+                <a class="btn btn--gold" href="#house-hero" data-scroll-house-hero>Оставить заявку</a>
             </aside>
         </div>
     </section>
@@ -136,7 +139,7 @@ $related = get_posts( [
 (function(){
     if(window.Fancybox){Fancybox.bind('[data-fancybox="house-gallery"]',{Carousel:{formatCaption:()=>''}});}
     var openAll=document.querySelector('[data-house-open-gallery]');if(openAll)openAll.addEventListener('click',function(){var first=document.querySelector('[data-fancybox="house-gallery"]');if(first)first.click();});
-    var checkin=document.getElementById('house-checkin'),checkout=document.getElementById('house-checkout');if(checkin&&checkout){var today=new Date().toISOString().split('T')[0];checkin.min=today;checkout.min=today;checkin.addEventListener('change',function(){checkout.min=checkin.value||today;if(checkout.value&&checkout.value<=checkin.value)checkout.value='';});}
+    document.querySelectorAll('[data-scroll-house-hero]').forEach(function(link){link.addEventListener('click',function(e){var hero=document.querySelector('.house-hero');if(hero){e.preventDefault();hero.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#house-hero');}});});
     document.querySelectorAll('[data-scroll-house-booking]').forEach(function(link){link.addEventListener('click',function(e){e.preventDefault();document.querySelector('.house-booking').scrollIntoView({behavior:'smooth',block:'center'});});});
 })();
 </script>

@@ -19,7 +19,7 @@ function acc_booking_section_cb( $post ) {
     $privacy_text = $v['privacy_text'] ?? '';
     $privacy_link = $v['privacy_link'] ?? '';
     $bg_image = $v['bg_image'] ?? (get_post_meta($post->ID, 'hero_photo', true) ?: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80');
-    $email = $v['email'] ?? 'karpovka59@yandex.ru';
+    $email = $v['email'] ?? 'karpovka59ru@yandex.ru';
     ?>
 
     <p><label><b>Фоновая картинка секции</b></label><br>

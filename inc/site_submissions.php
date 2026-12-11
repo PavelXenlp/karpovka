@@ -2,6 +2,7 @@
 /** Приватный журнал обращений и отзывов посетителей. */
 if (!defined('ABSPATH')) exit;
 require_once __DIR__.'/submission_notifications.php';
+require_once __DIR__.'/form_consent.php';
 
 /** Пользователи админки могут читать/редактировать обращения; удаление — администраторы. */
 function karpovka_submission_capabilities() {
@@ -35,14 +36,20 @@ function karpovka_submission_labels() {
     return ['name'=>'Имя','phone'=>'Телефон','email'=>'Электронная почта','checkin'=>'Заезд','checkout'=>'Выезд','date'=>'Даты',
         'guests'=>'Гости','rooms_count'=>'Количество номеров','house'=>'Объект','time'=>'Удобное время звонка',
         'topic'=>'Тема','format'=>'Формат проживания','comment'=>'Комментарий','message'=>'Сообщение','text'=>'Текст отзыва','rating'=>'Оценка','room_details'=>'Гости по номерам',
-        'form_key'=>'Источник формы','request_subject'=>'На что заявка','request_section'=>'Блок на странице','trigger_label'=>'Кнопка'];
+        'form_key'=>'Источник формы','request_subject'=>'На что заявка','request_section'=>'Блок на странице','trigger_label'=>'Кнопка',
+        'consent'=>'Согласие на обработку данных','consent_purpose'=>'Цель согласия','publication_consent'=>'Согласие на публикацию отзыва'];
 }
 
 /** Возвращает результат после сохранения; уведомление отправляется по настройкам сайта. */
 function karpovka_save_site_submission($raw) {
-    $types=['review'=>'Отзыв','callback'=>'Обратный звонок','booking'=>'Бронирование','question'=>'Вопрос','contact'=>'Обращение'];
+    $types=['review'=>'Отзыв','callback'=>'Обратный звонок','booking'=>'Бронирование','question'=>'Вопрос','contact'=>'Обращение','service'=>'Заявка на услуги'];
     $type=$raw['form_type'] ?? '';
     if (!is_string($type) || !isset($types[$type])) return new WP_Error('invalid','Не удалось определить форму. Обновите страницу.');
+    $consent_page=isset($raw['page_id']) && is_scalar($raw['page_id']) ? absint($raw['page_id']) : 0;
+    $consent_key=isset($raw['form_key']) && is_string($raw['form_key']) ? $raw['form_key'] : '';
+    $purpose=karpovka_form_consent_purpose($consent_key,$consent_page,$type);
+    $consent_check=karpovka_validate_form_consent($raw,$purpose);
+    if (is_wp_error($consent_check)) return $consent_check;
     if (!empty($raw['website'])) return new WP_Error('invalid','Не удалось отправить форму.');
     $token=$raw['request_token'] ?? '';
     if (!is_string($token) || !preg_match('/^[a-zA-Z0-9-]{16,80}$/D',$token)) return new WP_Error('invalid','Обновите страницу и повторите отправку.');
@@ -52,28 +59,32 @@ function karpovka_save_site_submission($raw) {
         if (!is_scalar($value)) return new WP_Error('invalid','Некорректные поля формы.');
         $value=trim((string)$value);
         $limit=in_array($key,['message','comment','text'],true)?5000:300;
-        if (mb_strlen($value)>$limit) return new WP_Error('invalid','Поле «'.$label.'» слишком длинное. Максимум: '.$limit.' символов.');
+        if (mb_strlen($value)>$limit) return karpovka_form_field_error($key,'Поле «'.$label.'» слишком длинное. Максимум: '.$limit.' символов.');
         $fields[$key]=in_array($key,['message','comment','text'],true)?sanitize_textarea_field($value):sanitize_text_field($value);
     }
-    if (($type!=='booking' && mb_strlen($fields['name'])<2) || mb_strlen($fields['name'])>100) return new WP_Error('invalid','Укажите имя (от 2 до 100 символов).');
+    $fields['consent']='1';$fields['consent_purpose']=$purpose;
+    $fields['publication_consent']=$type==='review' ? (($raw['publication_consent'] ?? '')==='1' ? '1' : '0') : '';
+    if (mb_strlen($fields['name'])<2 || mb_strlen($fields['name'])>100) return karpovka_form_field_error('name','Укажите имя (от 2 до 100 символов).');
     $phone=preg_replace('/\D/','',$fields['phone']);
     if (strlen($phone)===11 && $phone[0]==='8') $phone='7'.substr($phone,1);
-    if (!preg_match('/^7\d{10}$/D',$phone)) return new WP_Error('invalid','Введите телефон полностью: +7 (000) 000 00 00.');
+    if (!preg_match('/^7\d{10}$/D',$phone)) return karpovka_form_field_error('phone','Введите телефон полностью: +7 (000) 000 00 00.');
     $fields['phone']='+'.$phone;
-    if ($fields['email']!=='' && !is_email($fields['email'])) return new WP_Error('invalid','Проверьте адрес электронной почты.');
+    if ($fields['email']!=='' && !is_email($fields['email'])) return karpovka_form_field_error('email','Проверьте адрес электронной почты.');
     if ($type==='review') {
-        if (!preg_match('/^[1-5]$/D',$fields['rating'])) return new WP_Error('invalid','Выберите оценку от 1 до 5 звёзд.');
-        if (mb_strlen($fields['text'])<10) return new WP_Error('invalid','Напишите отзыв — минимум 10 символов.');
+        if (!preg_match('/^[1-5]$/D',$fields['rating'])) return karpovka_form_field_error('rating','Выберите оценку от 1 до 5 звёзд.');
+        if (mb_strlen($fields['text'])<10) return karpovka_form_field_error('text','Напишите отзыв — минимум 10 символов.');
     } else {
         $fields['rating']='';
     }
+    $date_check=karpovka_validate_request_dates($fields);
+    if (is_wp_error($date_check)) return $date_check;
     foreach (['checkin','checkout'] as $key) {
         if ($fields[$key]==='') continue;
         $date=DateTime::createFromFormat('!Y-m-d',$fields[$key]);
-        if (!$date || $date->format('Y-m-d')!==$fields[$key]) return new WP_Error('invalid','Проверьте даты заезда и выезда.');
+        if (!$date || $date->format('Y-m-d')!==$fields[$key]) return karpovka_form_field_error($key,'Проверьте даты заезда и выезда.');
     }
-    if ($fields['checkin'] && $fields['checkout'] && $fields['checkout']<=$fields['checkin']) return new WP_Error('invalid','Дата выезда должна быть позже даты заезда.');
-    if ($type==='booking' && (bool)$fields['checkin'] !== (bool)$fields['checkout']) return new WP_Error('invalid','Выберите обе даты: заезд и выезд.');
+    if ($fields['checkin'] && $fields['checkout'] && $fields['checkout']<=$fields['checkin']) return karpovka_form_field_error('checkout','Дата выезда должна быть позже даты заезда.');
+    if ((bool)$fields['checkin'] !== (bool)$fields['checkout']) return karpovka_form_field_error($fields['checkin'] ? 'checkout' : 'checkin','Выберите обе даты: заезд и выезд.');
     if ($fields['checkin'] && $fields['checkout']) $fields['date']=DateTime::createFromFormat('!Y-m-d',$fields['checkin'])->format('d.m.y').'-'.DateTime::createFromFormat('!Y-m-d',$fields['checkout'])->format('d.m.y');
     $fields['room_details']='';
     if (isset($raw['rooms'])) {
@@ -108,7 +119,8 @@ function karpovka_save_site_submission($raw) {
             'post_status'=>$type==='review'?'pending':'private',
             'post_title'=>$types[$type].' — '.(($fields['request_subject'] ?: $fields['house'])?mb_substr($fields['request_subject'] ?: $fields['house'],0,120).' — ':'').($fields['name'] ?: $fields['phone']),
             'post_content'=>$type==='review'?$fields['text']:implode("\n\n",$lines),
-            'meta_input'=>['_site_fields'=>$fields,'_site_source'=>$source,'_site_page_id'=>$page,'_site_form_type'=>$types[$type],'_site_request_state'=>'new'],
+            'meta_input'=>['_site_fields'=>$fields,'_site_source'=>$source,'_site_page_id'=>$page,'_site_form_type'=>$types[$type],'_site_request_state'=>'new',
+                '_site_consent'=>karpovka_consent_snapshot($purpose,$fields['publication_consent']==='1')],
         ]),true);
         if (is_wp_error($result) || !$result) return new WP_Error('storage','Не удалось сохранить данные. Попробуйте ещё раз — форма останется заполненной.');
         if ($type!=='review' && function_exists('karpovka_categorize_request')) karpovka_categorize_request($result,$type,$fields,$page);
@@ -124,7 +136,7 @@ function karpovka_submit_site_form() {
     if (!check_ajax_referer('karpovka_site_submission','nonce',false)) wp_send_json_error(['message'=>'Срок действия формы истёк. Обновите страницу и повторите отправку.'],403);
     if (strlen(wp_json_encode($_POST))>40000) wp_send_json_error(['message'=>'Слишком большой объём данных.'],413);
     $result=karpovka_save_site_submission(wp_unslash($_POST));
-    if (is_wp_error($result)) wp_send_json_error(['message'=>$result->get_error_message()],$result->get_error_code()==='storage'?500:400);
+    if (is_wp_error($result)) wp_send_json_error(array_merge(['message'=>$result->get_error_message()],(array)$result->get_error_data()),$result->get_error_code()==='storage'?500:400);
     wp_send_json_success(['message'=>$result['type']==='review'?'Спасибо! Ваш отзыв сохранён и отправлен на проверку.':'Заявка сохранена. Администратор свяжется с вами.']);
 }
 add_action('wp_ajax_karpovka_site_submission','karpovka_submit_site_form');
@@ -136,6 +148,8 @@ add_action('add_meta_boxes',function () {
         echo '<table class="widefat striped"><tbody>';
         foreach (karpovka_submission_labels() as $key=>$label) if (isset($fields[$key]) && $fields[$key]!=='') {
             $value=$fields[$key];
+            if ($key==='consent' || $key==='publication_consent') $value=$value==='1' ? 'Получено' : 'Не получено';
+            if ($key==='consent_purpose') $value=karpovka_consent_definitions()[$value]['title'] ?? $value;
             if ($key==='form_key' && function_exists('karpovka_request_forms')) $value=karpovka_request_forms()[$value] ?? $value;
             echo '<tr><th>'.esc_html($label).'</th><td style="white-space:pre-wrap;overflow-wrap:anywhere">'.esc_html($value).'</td></tr>';
         }

@@ -14,7 +14,7 @@ if ( empty( $v ) ) return;
  $privacy_text = $v['privacy_text'] ?? '';
  $privacy_link = $v['privacy_link'] ?? '#';
  $bg_image     = $v['bg_image'] ?? (get_post_meta(get_the_ID(), 'hero_photo', true) ?: 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=1600&q=80');
- $email        = $v['email'] ?? 'karpovka59@yandex.ru';
+ $email        = $v['email'] ?? 'karpovka59ru@yandex.ru';
 
 // Индексируем поля по ключу для быстрого доступа
  $fields_idx = [];
@@ -76,53 +76,55 @@ foreach ( $fields_raw as $f ) {
 
         <div class="acc-form c-form-layout__form-wrap reveal">
             <form class="c-form" data-form-key="accommodation-selection" data-callback-form>
-                <div class="acc-form__row">
-                    <div class="acc-form__field">
+                <div class="c-form__row c-form__row--2col">
+                    <div class="c-form__field">
                         <label for="af-name"><?php echo esc_html( $field( 'name', 'label', 'Ваше имя' ) ); ?></label>
                         <input type="text" id="af-name" name="name" placeholder="<?php echo esc_attr( $field( 'name', 'placeholder', '' ) ); ?>" required />
                     </div>
-                    <div class="acc-form__field">
+                    <div class="c-form__field">
                         <label for="af-phone"><?php echo esc_html( $field( 'phone', 'label', 'Телефон' ) ); ?></label>
                         <input type="tel" id="af-phone" name="phone" placeholder="<?php echo esc_attr( $field( 'phone', 'placeholder', '' ) ); ?>" required />
                     </div>
                 </div>
 
-                <div class="acc-form__row">
-                    <div class="acc-form__field">
+                <div class="c-form__row c-form__row--2col">
+                    <div class="c-form__field">
                         <label for="af-checkin"><?php echo esc_html( $field( 'checkin', 'label', 'Заезд' ) ); ?></label>
-                        <input type="date" id="af-checkin" name="checkin" />
+                        <input type="date" id="af-checkin" name="checkin" min="<?php echo esc_attr(karpovka_form_today()); ?>" />
                     </div>
-                    <div class="acc-form__field">
+                    <div class="c-form__field">
                         <label for="af-checkout"><?php echo esc_html( $field( 'checkout', 'label', 'Выезд' ) ); ?></label>
-                        <input type="date" id="af-checkout" name="checkout" />
+                        <input type="date" id="af-checkout" name="checkout" min="<?php echo esc_attr(karpovka_form_tomorrow()); ?>" />
                     </div>
                 </div>
 
-                <div class="acc-form__row">
-                    <div class="acc-form__field">
+                <div class="c-form__row c-form__row--2col">
+                    <div class="c-form__field">
                         <label for="af-guests"><?php echo esc_html( $field( 'guests', 'label', 'Гостей' ) ); ?></label>
                         <input type="number" id="af-guests" name="guests" min="1" max="103" placeholder="<?php echo esc_attr( $field( 'guests', 'placeholder', '' ) ); ?>" />
                     </div>
-                    <div class="acc-form__field">
+                    <div class="c-form__field">
                         <label for="af-format"><?php echo esc_html( $field( 'format', 'label', 'Формат' ) ); ?></label>
-                        <select id="af-format" name="format">
+                        <div class="c-form__select-wrap"><select id="af-format" name="format">
                             <?php foreach ( $format_opts as $opt ) : ?>
                             <option value="<?php echo esc_attr( $opt['value'] ?? '' ); ?>"><?php echo esc_html( $opt['text'] ?? '' ); ?></option>
                             <?php endforeach; ?>
-                        </select>
+                        </select><svg class="c-form__select-arrow" width="14" height="8" viewBox="0 0 14 8" fill="none" aria-hidden="true"><path d="M1 1.5L7 6.5L13 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
                     </div>
                 </div>
 
-                <div class="acc-form__row acc-form__row--full">
-                    <div class="acc-form__field">
+                <div class="c-form__row">
+                    <div class="c-form__field">
                         <label for="af-comment"><?php echo esc_html( $field( 'comment', 'label', 'Комментарий' ) ); ?></label>
-                        <textarea id="af-comment" name="comment" rows="3" placeholder="<?php echo esc_attr( $field( 'comment', 'placeholder', '' ) ); ?>"></textarea>
+                        <textarea id="af-comment" name="comment" rows="4" placeholder="<?php echo esc_attr( $field( 'comment', 'placeholder', '' ) ); ?>"></textarea>
                     </div>
                 </div>
 
-                <button class="btn btn--gold acc-form__submit" type="submit"><?php echo esc_html( $submit_text ); ?></button>
+                <?php karpovka_form_consent('accommodation-selection'); ?>
+<button class="btn btn--gold c-form__submit" type="submit" disabled data-consent-submit><?php echo esc_html( $submit_text ); ?></button>
+<?php karpovka_form_policy_link(); ?>
                 <?php if ( $privacy_text ) : ?>
-                <p class="acc-form__note"><?php echo esc_html( $privacy_text ); ?> <a href="<?php echo esc_url( $privacy_link ); ?>">политикой конфиденциальности</a></p>
+                
                 <?php endif; ?>
             </form>
         </div>

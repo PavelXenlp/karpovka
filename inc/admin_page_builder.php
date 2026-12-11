@@ -334,6 +334,9 @@ function karpovka_get_builder_registry($post)
 {
     $registries = karpovka_page_builder_registries();
     $template   = karpovka_get_builder_template($post);
+    if (in_array($template,['spa-page.php','bath-page.php','recreation.php'],true)) {
+        $registries[$template]['sections']['cta']=karpovka_section('Заявка на услуги','service-request','karpovka_service_request_box','Имя, телефон, email, даты и комментарий.');
+    }
     return isset($registries[$template]) ? $registries[$template] : null;
 }
 

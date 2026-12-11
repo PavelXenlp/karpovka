@@ -1,9 +1,11 @@
 <?php
+require_once __DIR__.'/contacts_corrections.php';
 add_action( 'add_meta_boxes', function () {
     add_meta_box( 'requisites_section', 'Секция: Реквизиты', 'requisites_section_box', 'page', 'normal', 'high' );
 } );
 
 function requisites_section_box( $post ) {
+    karpovka_contacts_corrections_20261210($post->ID);
     wp_nonce_field( 'requisites_section_nonce', 'requisites_section_nonce_field' );
     $v = get_post_meta( $post->ID, 'requisites_section', true );
 
@@ -40,6 +42,11 @@ function requisites_section_box( $post ) {
         <input type="text" name="requisites_section[section_id]" value="<?php echo esc_attr( $section_id ); ?>">
     </div>
 
+    <h3>Юридические данные организации</h3>
+    <p>Поля выводятся в группе «Организация». ИНН и ОГРН без значений на сайте не отображаются.</p>
+    <?php foreach (['legal_name'=>'Юридическое наименование','inn'=>'ИНН','ogrn'=>'ОГРН'] as $legal_key=>$legal_label) : ?>
+    <div class="req-field"><label><?php echo esc_html($legal_label); ?></label><input type="text" name="requisites_section[<?php echo esc_attr($legal_key); ?>]" value="<?php echo esc_attr($v[$legal_key] ?? ''); ?>" <?php if ($legal_key!=='legal_name') echo 'inputmode="numeric"'; ?>></div>
+    <?php endforeach; ?>
     <h3>Группы</h3>
     <div id="req-groups-container">
         <?php if ( ! empty( $groups ) ) : ?>
@@ -143,6 +150,9 @@ add_action( 'save_post', function ( $post_id ) {
         'eyebrow'    => sanitize_text_field( $raw['eyebrow'] ?? '' ),
         'title'      => sanitize_text_field( $raw['title'] ?? '' ),
         'section_id' => sanitize_text_field( $raw['section_id'] ?? '' ),
+        'legal_name' => sanitize_text_field( wp_unslash($raw['legal_name'] ?? '') ),
+        'inn' => sanitize_text_field( wp_unslash($raw['inn'] ?? '') ),
+        'ogrn' => sanitize_text_field( wp_unslash($raw['ogrn'] ?? '') ),
         'groups'     => [],
     ];
 

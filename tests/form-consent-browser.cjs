@@ -1,0 +1,43 @@
+const fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
+const {chromium}=require('C:/Users/kosol/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+(async()=>{
+ const root=path.resolve(__dirname,'..'),html=fs.readFileSync(path.resolve(root,'../../../tmp/form-consent-fixture.html'),'utf8');
+ const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});
+ try{
+ const page=await browser.newPage();
+ await page.setContent(html);
+ await page.addScriptTag({path:root+'/assets/js/form-consent.js'});
+ await page.evaluate(()=>document.addEventListener('submit',event=>{event.preventDefault();window.acceptedForms=(window.acceptedForms||0)+1;}));
+ const form=page.locator('[data-test-form="contacts-callback"]'),button=form.locator('[type="submit"]');
+ assert.equal(await button.isDisabled(),true);
+ await form.evaluate(node=>node.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ assert.equal(await page.evaluate(()=>window.acceptedForms||0),0,'Programmatic submit bypassed consent');
+ assert(await form.locator('.kp-field-error').count());
+ await form.locator('[name="consent"]').check();assert.equal(await button.isEnabled(),true);
+ await form.locator('[name="name"]').fill('Анна');await form.locator('[name="phone"]').fill('123');await form.locator('[name="email"]').fill('broken');
+ await button.click();assert.equal(await form.locator('[name="phone"]').getAttribute('aria-invalid'),'true');assert.equal(await form.locator('[name="email"]').getAttribute('aria-invalid'),'true');
+ await form.locator('[name="phone"]').fill('+7 (999) 123 45 67');await form.locator('[name="email"]').fill('');
+ await form.locator('[name="checkin"]').fill('2026-12-20');await form.locator('[name="checkout"]').fill('2026-12-19');
+ await button.click();assert.equal(await form.locator('[name="checkout"]').getAttribute('aria-invalid'),'true');
+ await form.locator('[name="checkout"]').fill('2026-12-22');await button.click();
+ assert.equal(await page.evaluate(()=>window.acceptedForms),1);
+ await form.locator('[name="consent"]').uncheck();assert.equal(await button.isDisabled(),true);
+ const review=page.locator('[data-test-form="site-review"]');
+ await review.locator('[name="name"]').fill('Гость');await review.locator('[name="phone"]').fill('+79991234567');
+ assert.equal(await review.locator('[name="publication_consent"]').isChecked(),false);
+ await review.locator('[name="publication_consent"]').check();assert.equal(await review.locator('[type="submit"]').isDisabled(),true,'Publication opt-in replaced required processing consent');
+ await review.locator('[name="publication_consent"]').uncheck();await review.locator('[name="consent"]').check();await review.locator('[type="submit"]').click();
+ assert.equal(await page.evaluate(()=>window.acceptedForms),2,'Review without optional publication rejected');
+ await review.evaluate(node=>node.reset());await page.waitForTimeout(20);assert.equal(await review.locator('[type="submit"]').isDisabled(),true);
+ const cert=page.locator('[data-test-form="certificate-builder"]');
+ await cert.locator('[name="name"]').fill('Гость');await cert.locator('[name="phone"]').fill('+79991234567');
+ assert.equal(await cert.locator('[type="submit"]').isDisabled(),true);await cert.locator('[name="consent"]').check();assert.equal(await cert.locator('[type="submit"]').isEnabled(),true);
+ assert.equal(await cert.locator('[name="consent_purpose"]').inputValue(),'certificate');
+ const faq=page.locator('.f-form-section');
+ assert.equal(await faq.locator('.f-form form .f-form__consent [data-personal-consent]').count(),1);
+ assert.equal(await faq.locator('.f-form form .kp-form-policy a').getAttribute('href'),'/confidentiality/');
+ assert((await faq.locator('.f-form__consent a').getAttribute('href')).endsWith('#inquiry'));
+ assert.equal(await faq.locator('.f-form__note').count(),0,'FAQ agreement still outside form block');
+ console.log('Consent browser: OK (empty/disabled default, programmatic bypass blocked, phone/email/date inline errors, optional publication, reset, certificates)');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exit(1);});

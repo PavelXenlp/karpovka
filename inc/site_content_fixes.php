@@ -30,7 +30,16 @@ function karpovka_template_url($template, $fallback) {
 }
 
 function karpovka_privacy_url() {
-    return karpovka_template_url('confidentiality.php', '/confidentiality/');
+    $page=get_page_by_path('confidentiality',OBJECT,'page');
+    if ($page && $page->post_status==='publish') return get_permalink($page->ID);
+    $ids=get_posts(['post_type'=>'page','post_status'=>'publish','posts_per_page'=>-1,
+        'meta_key'=>'_wp_page_template','meta_value'=>'confidentiality.php','fields'=>'ids','orderby'=>'ID','order'=>'ASC']);
+    foreach ($ids as $id) {
+        // The separate consent document shares the legal template but is not the policy.
+        if (get_post_field('post_name',$id)==='soglasie-na-obrabotku-personalnyh-dannyh') continue;
+        return get_permalink($id);
+    }
+    return home_url('/confidentiality/');
 }
 
 function karpovka_story_url($title, $url) {
